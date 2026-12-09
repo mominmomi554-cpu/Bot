@@ -13,7 +13,7 @@
       --bg:#05070f; --bg2:#090d19; --panel:#0d1324; --panel2:#111a30;
       --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.12);
       --text:#eef4ff; --muted:#93a4c6; --muted2:#6f80a3;
-      --gold:#f4c56a; --gold2:#ffe3a0; --green:#34d399; --red:#fb7185;
+      --gold:#f4c56a; --gold2:#ffe3a0; --green:#34d399; --red:#fb7185; --bad:#fb7185;
       --blue:#5aa2ff; --violet:#a78bfa; --cyan:#22d3ee; --rose:#fb7185;
       --shadow:0 18px 46px rgba(0,0,0,.5); --r:20px;
       --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
@@ -84,6 +84,11 @@
     .count{font-size:10.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap;}
     .gold{color:var(--gold2);} .green{color:#8ef0c8;} .red{color:#fda4af;} .muted{color:var(--muted);} .small{font-size:11px;} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
     .divider{height:1px;background:var(--line);margin:14px 0;}
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+      border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:11px;font-weight:700;color:var(--text);
+    }
+    .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);}
 
     /* ── Hero / balance ─────────────────────────────────────── */
     .hero{position:relative;overflow:hidden;padding:18px;margin-top:6px;}
@@ -99,11 +104,15 @@
     .vip-chip.on{border-color:rgba(244,197,106,.4);background:linear-gradient(135deg,rgba(244,197,106,.2),rgba(244,197,106,.06));color:var(--gold2);box-shadow:0 6px 18px rgba(244,197,106,.12);}
     .hero-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1;}
     .mini-pill{
-      display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted);
+      display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted);
       border:1px solid var(--line);background:rgba(255,255,255,.03);padding:7px 10px;border-radius:10px;
     }
     .mini-pill b{color:var(--text);font-weight:800;}
     .mini-pill.hot{border-color:rgba(251,113,133,.28);background:rgba(251,113,133,.08);color:#ffd0d8;}
+    .mini-pill.ok{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.08);color:#d0ffe9;}
+    .mini-pill.action{cursor:pointer;transition:transform .12s,border-color .15s,background .15s;}
+    .mini-pill.action:hover{border-color:rgba(244,197,106,.35);background:rgba(244,197,106,.08);}
+    .mini-pill.action:active{transform:scale(.96);}
 
     /* ── Search + chips ─────────────────────────────────────── */
     .search-wrap{position:relative;margin:14px 0 10px;}
@@ -211,6 +220,24 @@
     .btn.small{padding:11px 12px;font-size:12px;border-radius:12px;}
     .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
     @media (max-width:420px){.btnrow{grid-template-columns:1fr;}}
+
+    /* ── API Key Manager ─────────────────────────────────────── */
+    .key-input-wrap{position:relative;display:flex;align-items:center;}
+    .key-input-wrap .input{padding-right:46px;}
+    .eye-btn{
+      position:absolute;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+      background:rgba(255,255,255,.05);color:var(--text);font-size:14px;cursor:pointer;display:grid;place-items:center;
+    }
+    .key-item{
+      padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .key-item.active{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);}
+    .key-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .key-item-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .key-actions{display:flex;gap:8px;}
+    .ghost-btn.danger{color:#fecdd3;border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08);}
+    .ghost-btn.good{color:#baf7db;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08);}
 
     /* ── Notices ────────────────────────────────────────────── */
     .notice{
@@ -355,12 +382,6 @@
     <p class="small muted" style="margin-top:-6px">Securing live panel data…</p>
   </div>
 
-  <!-- Premium corner Open button (opens hidden Mini App link; URL not shown in UI) -->
-  <button class="corner-open" id="cornerOpenBtn" type="button" aria-label="Open" title="Open">
-    <span class="spark"></span>
-    <span>Open</span>
-  </button>
-
   <div class="app" id="app">
     <!-- Top bar -->
     <header class="topbar">
@@ -369,7 +390,7 @@
         <h1>MR BOOST VIP</h1>
         <p id="brandSub">Premium TikTok Growth Panel</p>
       </div>
-      <div class="mode-pill" id="modePill">Loading</div>
+      <div class="mode-pill" id="modePill">Syncing</div>
       <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh">↻</button>
     </header>
 
@@ -379,15 +400,15 @@
         <div class="hero-top">
           <div style="min-width:0">
             <div class="hero-label">Available Balance</div>
-            <div class="hero-bal" id="heroBalance">$0.00</div>
-            <div class="hero-bdt" id="heroBalanceBdt">৳0.00</div>
+            <div class="hero-bal" id="heroBalance">—</div>
+            <div class="hero-bdt" id="heroBalanceBdt">Loading balance…</div>
           </div>
           <div class="vip-chip" id="heroVip">VIP LOCKED</div>
         </div>
         <div class="hero-row">
           <span class="mini-pill">⏱ <b id="heroCooldown">—</b></span>
           <span class="mini-pill">💱 $1 = <b id="heroRate">127</b> BDT</span>
-          <span class="mini-pill" id="heroUsdNote">Panel prices in USD</span>
+          <button class="mini-pill action" id="heroKeyBtn" type="button">🔑 <b id="heroKeyStatus">API Key</b></button>
         </div>
       </div>
 
@@ -430,8 +451,8 @@
         </div>
         <div style="margin-top:8px;line-height:1.75">
           নির্ধারিত <b>৫ মিনিটের</b> মধ্যে অর্ডার/কাজ/সেশন সম্পন্ন করুন। সময় শেষ হলে সিস্টেম স্বয়ংক্রিয়ভাবে ডেটা রি-সিঙ্ক করবে; প্রয়োজনে পেজ রিফ্রেশ করুন।
-          ব্যালেন্স ও অর্ডার <b>রিয়েল-টাইম সিঙ্ক</b> হয় (বট/সার্ভারের <span class="mono">data/users.json</span> ও <span class="mono">data/orders.json</span> shared state থেকে) — বট থেকে বদলালে এখানে দেখাবে, আর এখান থেকে অর্ডার করলে বটেও সাথে সাথে আপডেট হবে। ভুল লিংক/পরিমাণ দিলে অর্ডার ব্যর্থ বা ব্যালেন্স প্রভাবিত হতে পারে।
-          <br><span style="color:var(--muted)">Complete the order/session within <b>5 minutes</b>. Balance & orders sync in real time with bot/server shared state. When the timer ends, this page auto re-syncs; refresh if needed.</span>
+          ব্যালেন্স, API কী ও অর্ডার <b>রিয়েল-টাইম সিঙ্ক</b> হয় (বট ও Firebase shared state-এর সাথে) — বট থেকে বদলালে এখানে দেখাবে, আর এখান থেকে API Key বা অর্ডার আপডেট করলে বটেও সাথে সাথে সিঙ্ক হবে।
+          <br><span style="color:var(--muted)">Complete your session within <b>5 minutes</b>. Balance, API keys &amp; orders sync in real time with the Telegram bot and Firebase backup.</span>
         </div>
       </div>
     </section>
@@ -470,13 +491,43 @@
     <section class="tabview" id="tab-wallet">
       <div class="card wallet-hero" style="margin-top:14px">
         <div class="hero-label">Wallet Balance</div>
-        <div class="big" id="walletBalance">$0.00</div>
-        <div class="bdt" id="walletBalanceBdt">৳0.00</div>
+        <div class="big" id="walletBalance">—</div>
+        <div class="bdt" id="walletBalanceBdt">Loading balance…</div>
         <div class="wallet-grid">
           <div class="stat"><div class="k">VIP Access</div><div class="v" id="walletVip">LOCKED</div></div>
           <div class="stat"><div class="k">Cooldown</div><div class="v" id="walletCooldown">—</div></div>
           <div class="stat"><div class="k">Rate</div><div class="v gold" id="walletRate">$1 = 127</div></div>
-          <div class="stat"><div class="k">Currency</div><div class="v">BDT / USD</div></div>
+          <div class="stat"><div class="k">Sync Source</div><div class="v small" id="walletSyncSource">Syncing…</div></div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <div>
+          <h2>API Key Sync &amp; Manager</h2>
+          <p>Connect or update your key — syncs with Telegram bot</p>
+        </div>
+        <span class="count" id="walletKeysCount">0 / 4 keys</span>
+      </div>
+      <div class="card card-pad" id="apiKeyCard">
+        <div class="notice" id="activeKeyBanner" style="margin-bottom:12px">No active API key connected yet.</div>
+        <div class="field">
+          <label for="apiKeyInput">API Key (কানেক্ট / আপডেট)</label>
+          <div class="key-input-wrap">
+            <input class="input mono" id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key…" />
+            <button class="eye-btn" id="toggleKeyVisBtn" type="button" aria-label="Show or hide key">👁</button>
+          </div>
+          <div class="hint">লাইভ ব্যালেন্স যাচাই করে সেভ করা হবে। সর্বোচ্চ ৪টি কী রাখা যাবে; একটি শেষ হলে পরেরটি অটোমেটিক অ্যাক্টিভ হবে।</div>
+        </div>
+        <div class="btnrow">
+          <button class="btn small" id="connectKeyBtn" type="button">🔗 Connect / Update Key</button>
+          <button class="btn secondary small" id="addReserveKeyBtn" type="button">➕ Add as Reserve</button>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="small muted">Saved Keys</span>
+          <button class="ghost-btn" id="refreshKeysBtn" type="button" style="flex:0 0 auto;padding:7px 11px">🔄 Refresh Keys</button>
+        </div>
+        <div class="list" id="keysList" style="margin-top:10px">
+          <div class="muted small">No saved keys yet.</div>
         </div>
       </div>
 
@@ -510,9 +561,9 @@
         </div>
       </div>
       <div class="card card-pad">
-        <div class="step"><span class="n">1</span><div class="txt"><b>Pick an app.</b> Standard apps work instantly. VIP apps unlock after admin approval.</div></div>
-        <div class="step"><span class="n">2</span><div class="txt"><b>Enter your TikTok link</b> and quantity. The calculator shows live USD and BDT cost.</div></div>
-        <div class="step"><span class="n">3</span><div class="txt"><b>Confirm.</b> Orders are validated against your locked API key, balance, min/max and cooldown.</div></div>
+        <div class="step"><span class="n">1</span><div class="txt"><b>Connect your API key</b> in the Telegram bot or right inside the Wallet tab. Both stay synced.</div></div>
+        <div class="step"><span class="n">2</span><div class="txt"><b>Pick an app.</b> Standard apps work instantly. VIP apps unlock after admin approval.</div></div>
+        <div class="step"><span class="n">3</span><div class="txt"><b>Enter your TikTok link</b> and quantity. Live USD and BDT cost is calculated automatically.</div></div>
         <div class="step"><span class="n">4</span><div class="txt"><b>Track it.</b> Use Order Status for live progress. Failed or canceled orders refund automatically.</div></div>
       </div>
 
@@ -538,9 +589,9 @@
       </div>
       <div class="card card-pad">
         <div class="step"><span class="n">$</span><div class="txt"><b>Pricing.</b> Rates are per 1,000. USD and BDT are shown before you order. $1 = 127 BDT.</div></div>
-        <div class="step"><span class="n">⏱</span><div class="txt"><b>Cooldown.</b> Admin sets a global or per-user cooldown (default 600 minutes). The timer is enforced by the bot.</div></div>
+        <div class="step"><span class="n">⏱</span><div class="txt"><b>Cooldown.</b> Admin sets a global or per-user cooldown (default 600 minutes). Enforced across bot and Mini App.</div></div>
         <div class="step"><span class="n">♻️</span><div class="txt"><b>Refill.</b> Request a refill from the Orders tab with your Order ID. Admin reviews it.</div></div>
-        <div class="step"><span class="n">🛡️</span><div class="txt"><b>Secure.</b> Orders placed inside Telegram are validated by the bot with your locked API key.</div></div>
+        <div class="step"><span class="n">🛡️</span><div class="txt"><b>Idempotency.</b> Every action carries a unique request ID to prevent duplicate charges or double orders.</div></div>
       </div>
     </section>
   </div>
@@ -575,7 +626,7 @@
       <div style="margin-top:16px">
         <div class="field">
           <label for="link">TikTok ভিডিও/পোস্ট</label>
-          <input class="input" id="link" inputmode="url" placeholder="TikTok ভিডিও/পোস্ট লিখুন" />
+          <input class="input" id="link" inputmode="url" placeholder="https://www.tiktok.com/@user/video/..." />
         </div>
         <div class="field" style="margin-top:12px">
           <label for="qty">Quantity</label>
@@ -606,30 +657,29 @@
   <div class="toast" id="toast"></div>
 
   <script type="module">
-    // Firebase Web SDK (modular) - backup/realtime sync helper for Mini App.
-    // Uses the provided Firebase project config. Safe/no-op on failure.
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics, isSupported as analyticsSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyB90Spa_ZO_0m-GA_8s6f21O96Qd8r2bXM",
-      authDomain: "admin-panel-9ecf4.firebaseapp.com",
-      projectId: "admin-panel-9ecf4",
-      storageBucket: "admin-panel-9ecf4.firebasestorage.app",
-      messagingSenderId: "182961979639",
-      appId: "1:182961979639:web:44cc72cc92574f2f2553f2",
-      measurementId: "G-H48FFG9W35"
+      apiKey: "AIzaSyB1cQFnGXpYK8CLMfiZjZwEUXsGerRX_iE",
+      authDomain: "momin-8c858.firebaseapp.com",
+      projectId: "momin-8c858",
+      storageBucket: "momin-8c858.firebasestorage.app",
+      messagingSenderId: "764161957229",
+      appId: "1:764161957229:web:d4ea86863dd754fcc28e64",
+      measurementId: "G-GH9BP9GB3R"
     };
 
     const FB = { ok: false, app: null, auth: null, db: null, analytics: null, user: null, error: null, readyPromise: null };
-    // Expose early so main script can call safely.
     window.MRBFirebase = {
       config: firebaseConfig,
       fb: FB,
       saveBootstrapSnapshot: async () => ({ ok: false, skipped: true }),
       loadBootstrapSnapshot: async () => null,
+      subscribeUserSnapshot: () => () => {},
+      sendCommand: async () => ({ ok: false, error: 'firebase_unavailable' }),
       ready: () => !!FB.ok,
       whenReady: () => FB.readyPromise || Promise.resolve(false)
     };
@@ -651,12 +701,10 @@
         try {
           await signInAnonymously(FB.auth);
         } catch (e) {
-          // Auth may be disabled in console; Firestore rules may still allow access depending on setup.
-          console.warn('Firebase anonymous auth failed:', e?.message || e);
+          console.warn('Firebase anonymous auth notice:', e?.message || e);
         }
 
         FB.ok = true;
-        console.log('Firebase initialized:', firebaseConfig.projectId);
       } catch (e) {
         FB.error = e;
         console.warn('Firebase init failed:', e?.message || e);
@@ -672,13 +720,13 @@
         const safePayload = JSON.parse(JSON.stringify(payload));
         await setDoc(ref, {
           uid: String(uid),
+          ts: Number(safePayload.ts || Math.floor(Date.now() / 1000)),
           updatedAt: serverTimestamp(),
           source: 'miniapp_web',
           bootstrap: safePayload
         }, { merge: true });
         return { ok: true };
       } catch (e) {
-        console.warn('Firebase snapshot save failed:', e?.message || e);
         return { ok: false, error: String(e?.message || e) };
       }
     }
@@ -695,14 +743,99 @@
         if (bootstrap && bootstrap.ok && bootstrap.user) return bootstrap;
         return null;
       } catch (e) {
-        console.warn('Firebase snapshot load failed:', e?.message || e);
         return null;
+      }
+    }
+
+    function subscribeUserSnapshot(uid, onData) {
+      let unsub = () => {};
+      let cancelled = false;
+      (FB.readyPromise || Promise.resolve()).then(() => {
+        if (cancelled || !FB.ok || !FB.db || !uid) return;
+        try {
+          const ref = doc(FB.db, 'miniapp_users', String(uid));
+          unsub = onSnapshot(ref, (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data() || {};
+            const bootstrap = data.bootstrap || null;
+            if (bootstrap && bootstrap.ok && bootstrap.user) {
+              onData(bootstrap, String(data.source || 'firebase'));
+            }
+          }, (err) => {
+            console.warn('Firebase live listener notice:', err?.message || err);
+          });
+        } catch (e) {
+          console.warn('Firebase subscribe error:', e?.message || e);
+        }
+      });
+      return () => { cancelled = true; try { unsub(); } catch (_) {} };
+    }
+
+    async function sendCommand(uid, action, payload, requestId, authSig, initData, timeoutMs = 24000) {
+      try { await (FB.readyPromise || Promise.resolve()); } catch (e) {}
+      if (!FB.ok || !FB.db || !uid || !requestId) {
+        return { ok: false, error: 'firebase_unavailable' };
+      }
+      const cmdId = String(requestId);
+      const ref = doc(FB.db, 'miniapp_commands', cmdId);
+      let unsub = () => {};
+      let timer = null;
+      try {
+        // Check if command already finished (idempotency recovery)
+        const existing = await getDoc(ref).catch(() => null);
+        if (existing && existing.exists()) {
+          const ed = existing.data() || {};
+          if (ed.status === 'done' || ed.status === 'error') {
+            return ed.result || { ok: ed.status === 'done', error: ed.error || 'command_failed', message: ed.message || '' };
+          }
+        }
+        await setDoc(ref, {
+          request_id: cmdId,
+          uid: String(uid),
+          action: String(action),
+          payload: JSON.parse(JSON.stringify(payload || {})),
+          auth_sig: String(authSig || ''),
+          init_data: String(initData || ''),
+          status: 'pending',
+          created_at: Math.floor(Date.now() / 1000),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        return await new Promise((resolve) => {
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try { unsub(); } catch (_) {}
+            resolve(val);
+          };
+          timer = setTimeout(() => {
+            finish({ ok: false, error: 'bridge_timeout', message: 'Bot sync timed out. If the bot is online, your request will finish automatically without double charge.' });
+          }, timeoutMs);
+          unsub = onSnapshot(ref, (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data() || {};
+            if (d.status === 'done' || d.status === 'error') {
+              const res = d.result || { ok: d.status === 'done', error: d.error || 'command_failed', message: d.message || '' };
+              finish(res);
+            }
+          }, (err) => {
+            finish({ ok: false, error: 'firebase_listen_error', message: String(err?.message || err) });
+          });
+        });
+      } catch (e) {
+        clearTimeout(timer);
+        try { unsub(); } catch (_) {}
+        return { ok: false, error: 'firebase_write_error', message: String(e?.message || e) };
       }
     }
 
     FB.readyPromise = initFirebase();
     window.MRBFirebase.saveBootstrapSnapshot = saveBootstrapSnapshot;
     window.MRBFirebase.loadBootstrapSnapshot = loadBootstrapSnapshot;
+    window.MRBFirebase.subscribeUserSnapshot = subscribeUserSnapshot;
+    window.MRBFirebase.sendCommand = sendCommand;
   </script>
 
   <script>
@@ -715,18 +848,24 @@
       } catch (e) {}
     }
 
-    // Internal Mini App endpoint is managed by Telegram bot button (not shown).
+    function haptic(kind) {
+      try {
+        if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) {
+          tg.HapticFeedback.impactOccurred(kind || 'light');
+        }
+      } catch (e) {}
+    }
 
-    // ===================== CONFIG (GitHub Pages friendly) =====================
-    // IMPORTANT: GitHub Pages can host ONLY static HTML/CSS/JS. It CANNOT run Python.
-    // Run main.py (bot + API server) on a separate server (Render/Railway/VPS/Termux tunnel),
-    // then set DEFAULT_API_BASE below to that server's public HTTPS URL.
-    // Example: const DEFAULT_API_BASE = "https://YOUR-BACKEND-DOMAIN";
-    const DEFAULT_API_BASE = ""; // <-- change this for GitHub Pages hosting
-    // You can also pass ?api=YOUR_BACKEND_URL&uid=...&token=...
+    // ===================== CONFIG =====================
+    const DEFAULT_API_BASE = ""; // Set your public HTTPS backend URL here if running on GitHub Pages
     const qs = new URLSearchParams(location.search);
-    const uid = qs.get('uid') || '';
-    const token = qs.get('token') || '';
+    const tgUserId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+      ? String(tg.initDataUnsafe.user.id) : '';
+    const uid = (qs.get('uid') || tgUserId || '').trim();
+    const token = (qs.get('token') || '').trim();
+    const snapParam = (qs.get('snap') || '').trim();
+    const initData = (tg && tg.initData) ? String(tg.initData) : '';
+
     const API_BASE_KEY = 'mrboost_api_base_v1';
     const apiFromQs = (qs.get('api') || '').trim().replace(/\/$/, '');
     if (apiFromQs) { try { localStorage.setItem(API_BASE_KEY, apiFromQs); } catch (e) {} }
@@ -734,23 +873,29 @@
     try { storedApi = (localStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/$/, ''); } catch (e) {}
     const apiBase = (apiFromQs || window.MRBOOST_API_BASE || storedApi || DEFAULT_API_BASE || '').replace(/\/$/, '');
 
+    function isStaticHost() {
+      const h = String(location.hostname || '').toLowerCase();
+      return h.endsWith('github.io') || h.endsWith('pages.dev') || h.endsWith('netlify.app');
+    }
+
     function apiCandidates(path) {
       const out = [];
       const push = (u) => { if (!u) return; if (!out.includes(u)) out.push(u); };
       const norm = (b) => (b || '').replace(/\/$/, '');
       const bases = [];
-      pushBase = (b) => { b = norm(b); if (b && !bases.includes(b)) bases.push(b); };
+      const pushBase = (b) => { b = norm(b); if (b && !bases.includes(b)) bases.push(b); };
       pushBase(apiBase);
       try {
         const o = norm(location.origin || '');
-        const host = (location.hostname || '').toLowerCase();
-        // Same-backend hosting fallback (Render/VPS/local). Avoid github.io static host as API base.
-        if (o && !host.endsWith('github.io')) pushBase(o);
+        if (o && !isStaticHost() && o.startsWith('http')) pushBase(o);
       } catch (e) {}
-      // If no base (relative), still try relative path.
-      if (!bases.length) bases.push('');
+      if (!bases.length && !isStaticHost()) bases.push('');
       for (const b of bases) push(b ? (b + path) : path);
       return out;
+    }
+
+    function canDirectHttp() {
+      return Boolean(uid && (token || initData) && apiCandidates('/api/bootstrap').length > 0);
     }
 
     async function fetchWithTimeout(url, opts, ms) {
@@ -767,6 +912,7 @@
 
     const api = async (path, opts = {}) => {
       const urls = apiCandidates(path);
+      if (!urls.length) throw new Error('Direct HTTP API not configured');
       let lastErr = null;
       for (let i = 0; i < urls.length; i++) {
         let url = urls[i];
@@ -777,18 +923,14 @@
             url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
           }
         }
+        if (initData) {
+          headers['X-TG-INIT-DATA'] = initData;
+        }
         try {
           const res = await fetchWithTimeout(url, Object.assign({}, opts, { headers }), opts.timeoutMs || 12000);
-          // If server responded, use it (even 4xx/5xx) — no fallback to avoid duplicate side effects.
-          if (res) {
-            // For POST actions, never try next candidate after an actual HTTP response.
-            const method = String((opts.method || 'GET')).toUpperCase();
-            if (method !== 'GET' && i > 0) { /* already sequential */ }
-            return res;
-          }
+          if (res) return res;
         } catch (e) {
           lastErr = e;
-          // Network/timeout/DNS/CORS failure -> try next candidate (GET safe; POST only when no response received).
           continue;
         }
       }
@@ -838,6 +980,7 @@
 
     const state = {
       me: {},
+      keys: [],
       services: [],
       orders: [],
       selected: null,
@@ -849,7 +992,10 @@
       cooldownLeft: 0,
       activeTab: 'shop',
       placing: false,
-      loaded: false
+      keyBusy: false,
+      loaded: false,
+      lastSyncTs: 0,
+      syncSource: 'Syncing'
     };
 
     let toastTimer = null;
@@ -875,7 +1021,7 @@
     function setMode(mode, text) {
       const el = $('modePill');
       const m = String(mode || 'online').toLowerCase();
-      const good = m.includes('online') || m.includes('active');
+      const good = m.includes('online') || m.includes('active') || m.includes('firebase') || m.includes('live');
       el.className = 'mode-pill ' + (good ? 'good' : 'warn');
       el.textContent = text || (good ? 'Online' : m.replace(/_/g, ' '));
     }
@@ -936,12 +1082,13 @@
       const me = state.me || {};
       return me.balance !== null && me.balance !== undefined && me.balance !== '' && Number.isFinite(Number(me.balance));
     }
+
     function renderHero() {
       const me = state.me || {};
       const has = hasRealBalance();
       const bal = has ? num(me.balance) : 0;
       $('heroBalance').textContent = has ? fmtUsd(bal) : '—';
-      $('heroBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Open from bot for live balance';
+      $('heroBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Connect API key or open from bot';
       $('heroRate').textContent = state.rate;
       const chip = $('heroVip');
       chip.textContent = me.vip ? '💎 VIP ACTIVE' : 'VIP LOCKED';
@@ -949,6 +1096,60 @@
       const cd = $('heroCooldown');
       cd.textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) + ' left' : 'Ready';
       cd.parentElement.classList.toggle('hot', state.cooldownLeft > 0);
+      const keyBtn = $('heroKeyBtn');
+      const keyStatus = $('heroKeyStatus');
+      if (keyBtn && keyStatus) {
+        if (me.has_api_key) {
+          keyStatus.textContent = me.api_key_masked ? ('Key ' + me.api_key_masked) : 'Key Connected';
+          keyBtn.classList.add('ok');
+          keyBtn.classList.remove('hot');
+        } else {
+          keyStatus.textContent = 'Connect API Key';
+          keyBtn.classList.remove('ok');
+          keyBtn.classList.add('hot');
+        }
+      }
+    }
+
+    function renderKeysManager() {
+      const me = state.me || {};
+      const keys = state.keys || me.keys || [];
+      const maxKeys = num(me.max_keys) || 4;
+      $('walletKeysCount').textContent = keys.length + ' / ' + maxKeys + ' keys';
+      const banner = $('activeKeyBanner');
+      if (me.has_api_key) {
+        banner.className = 'notice good';
+        banner.innerHTML = '🟢 Active Key: <span class="mono"><b>' + esc(me.api_key_masked || 'Connected') + '</b></span> · Real balance: <b>' + fmtUsd(num(me.balance)) + '</b> (' + fmtBdt(num(me.balance) * state.rate) + ')';
+      } else {
+        banner.className = 'notice warn';
+        banner.textContent = '🔑 No active API key connected. Paste your key below to connect and sync with the bot.';
+      }
+      const root = $('keysList');
+      if (!keys.length) {
+        root.innerHTML = '<div class="empty-box" style="padding:18px">No API keys stored yet. Connect a key above.</div>';
+        return;
+      }
+      root.innerHTML = keys.map((k, idx) => {
+        const isActive = !!k.active;
+        const st = String(k.status || 'unknown').toLowerCase();
+        const stColor = st === 'valid' ? 'green' : (st === 'invalid' || st === 'zero' ? 'red' : 'gold');
+        const kid = esc(k.id || '');
+        const bal = num(k.balance);
+        return '<div class="key-item' + (isActive ? ' active' : '') + '">'
+          + '<div class="key-item-top">'
+          + '<div><b>' + (isActive ? '🟢 ACTIVE' : '⚪ RESERVE #' + (idx + 1)) + '</b> · <span class="mono">' + esc(k.masked || '••••') + '</span></div>'
+          + '<span class="status ' + (isActive ? 's-done' : 's-pending') + '">' + esc(st) + '</span>'
+          + '</div>'
+          + '<div class="key-item-meta">'
+          + '<span>💰 <b>' + fmtUsd(bal) + '</b> (' + fmtBdt(bal * state.rate) + ')</span>'
+          + '<span class="' + stColor + '">· ' + esc(k.source === 'vault' ? 'Vault Key' : 'Personal Key') + '</span>'
+          + '</div>'
+          + '<div class="key-actions">'
+          + (isActive ? '' : '<button class="ghost-btn good" type="button" data-activate-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>⚡ Set Active</button>')
+          + '<button class="ghost-btn danger" type="button" data-remove-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>🗑 Remove</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
     }
 
     function renderWallet() {
@@ -956,13 +1157,16 @@
       const has = hasRealBalance();
       const bal = has ? num(me.balance) : 0;
       $('walletBalance').textContent = has ? fmtUsd(bal) : '—';
-      $('walletBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Open from bot for live balance';
+      $('walletBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Connect key or open from bot';
       $('walletVip').textContent = me.vip ? 'ACTIVE' : 'LOCKED';
       $('walletVip').className = 'v ' + (me.vip ? 'green' : 'red');
       $('walletCooldown').textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) : 'Ready';
       $('walletRate').textContent = '$1 = ' + state.rate;
       $('walletBkash').textContent = state.bkash;
       $('walletPayRate').textContent = '$1 = ' + state.rate + ' BDT';
+      const srcEl = $('walletSyncSource');
+      if (srcEl) srcEl.textContent = state.syncSource || 'Live';
+      renderKeysManager();
     }
 
     function statusClass(st) {
@@ -987,7 +1191,7 @@
         root.innerHTML = '<div class="empty-box">No orders yet. Place your first order from the Shop tab.</div>';
         return;
       }
-      root.innerHTML = list.slice(0, 10).map(o => {
+      root.innerHTML = list.slice(0, 12).map(o => {
         const sid = num(o.service_id);
         const title = o.service_name || ('Service ' + sid);
         const svcMeta = state.services.find(s => num(s.id) === sid) || {};
@@ -1055,25 +1259,21 @@
       if (!qty) {
         return { ok: false, type: 'warn', msg: 'Enter a quantity to see the total.', usd: 0, bdt: 0, qty };
       }
-      if (!hasRealBalance()) {
-        return { ok: false, type: 'warn', msg: 'Live balance not synced. Open from Telegram bot / refresh so your real balance can load.', usd: cost, bdt, qty };
+      if (!hasRealBalance() || !(state.me && state.me.has_api_key)) {
+        return { ok: false, type: 'warn', msg: 'No active API key connected. Connect an API key in Wallet tab or Telegram bot first.', usd: cost, bdt, qty };
       }
       if (qty < min) { msgs.push('Minimum quantity for this app is ' + fmtInt(min) + '. Please increase quantity.'); type = 'bad'; }
       if (max > 0 && qty > max) { msgs.push('Maximum quantity for this app is ' + fmtInt(max) + '. Please reduce quantity.'); type = 'bad'; }
       if (svc.vip_only && !(state.me && state.me.vip)) { msgs.push('This is a VIP app. Contact admin for VIP approval.'); type = 'bad'; }
-      const balKnown = hasRealBalance();
-      if (balKnown && cost > num(state.me && state.me.balance) + 1e-9) {
+      if (cost > num(state.me && state.me.balance) + 1e-9) {
         msgs.push('Insufficient balance. Need ' + fmtUsd(cost) + ' (' + fmtBdt(bdt) + '). Your balance: ' + fmtUsd(num(state.me.balance)) + '.');
         type = 'bad';
-      } else if (!balKnown) {
-        msgs.push('Live balance not loaded yet. Open from Telegram bot / refresh to sync real balance before ordering.');
-        if (type !== 'bad') type = 'warn';
       }
       if (state.cooldownLeft > 0) {
         msgs.push('Cooldown active: ' + cooldownText(state.cooldownLeft) + ' remaining.');
         if (type !== 'bad') type = 'warn';
       }
-      if (!msgs.length) msgs.push('Ready. The bot will run a final live check before sending.');
+      if (!msgs.length) msgs.push('Ready. Live check & idempotency guard will run when placing order.');
       return { ok: type !== 'bad', type, msg: msgs[0], usd: cost, bdt, qty };
     }
 
@@ -1127,7 +1327,6 @@
       updateCalc();
       $('sheetOverlay').classList.add('open');
       document.body.style.overflow = 'hidden';
-      $('link').value = $('link').value || '';
     }
 
     function closeSheet() {
@@ -1142,20 +1341,24 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function applyBootstrap(d) {
+    function applyBootstrap(d, sourceLabel) {
       state.me = d.user || {};
-      state.services = d.services || [];
+      state.keys = Array.isArray(state.me.keys) ? state.me.keys : [];
+      state.services = (d.services && d.services.length) ? d.services : FALLBACK_SERVICES;
       state.orders = d.orders || [];
       const cfg = d.config || {};
       state.rate = num(cfg.usd_to_bdt) || 127;
       state.panelRate = num(cfg.panel_usd_to_bdt) || state.rate;
       state.bkash = cfg.bkash || '01788678736';
       state.cooldownLeft = num(d.user && d.user.cooldown_remaining);
+      if (sourceLabel) state.syncSource = sourceLabel;
+      if (d.ts) state.lastSyncTs = Math.max(state.lastSyncTs, num(d.ts));
       if (cfg.brand) $('brandSub').textContent = 'Premium TikTok Growth Panel';
       if (!state.selected && state.services.length) {
         state.selected = state.services.find(s => !s.vip_only) || state.services[0];
       }
-      setMode(d.user && d.user.mode, d.user && d.user.mode_label);
+      const modeText = sourceLabel ? (String((d.user && d.user.mode_label) || 'Online') + ' • ' + sourceLabel) : (d.user && d.user.mode_label);
+      setMode((d.user && d.user.mode) || 'online', modeText);
       renderHero();
       renderServices();
       renderWallet();
@@ -1166,7 +1369,7 @@
     const STORAGE_KEY = 'mrboost_miniapp_cache_v1';
     function saveCache(d) {
       try {
-        const payload = { ts: Date.now(), uid: String(uid || ''), data: d };
+        const payload = { ts: Math.floor(Date.now() / 1000), uid: String(uid || ''), data: d };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {}
     }
@@ -1176,106 +1379,130 @@
         if (!raw) return null;
         const p = JSON.parse(raw);
         if (!p || !p.data) return null;
-        // Only reuse cache for same user (or when uid unknown)
         if (uid && p.uid && String(p.uid) !== String(uid)) return null;
-        return p.data;
+        const d = p.data;
+        if (!d.ts && p.ts) d.ts = p.ts;
+        return d;
       } catch (e) { return null; }
     }
+
+    function applyFreshSnapshot(d, sourceLabel) {
+      if (!d || !d.ok) return false;
+      const incomingTs = num(d.ts);
+      if (state.loaded && state.lastSyncTs > 0 && incomingTs > 0 && incomingTs < state.lastSyncTs) {
+        return false;
+      }
+      state.loaded = true;
+      applyBootstrap(d, sourceLabel);
+      saveCache(d);
+      return true;
+    }
+
+    function pickFreshestSnapshot(candidates) {
+      const valid = candidates.filter(c => c && c.data && c.data.ok && c.data.user);
+      if (!valid.length) return null;
+      valid.sort((a, b) => num(b.data.ts) - num(a.data.ts));
+      return valid[0];
+    }
+
     function applyCachedOrEmpty(reason) {
       const cached = loadCache();
       if (cached && cached.ok) {
-        state.loaded = true;
-        applyBootstrap(cached);
-        setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Syncing');
-        toast(reason || 'Live sync reconnecting… showing last real data.', 'warn', 3200);
+        applyFreshSnapshot(cached, 'Cached');
+        toast(reason || 'Showing saved real data.', 'warn', 2800);
         return true;
       }
-      // No fake $0 preview. Show clear connect state.
-      state.me = state.me && state.me.id ? state.me : { balance: null, vip: false, cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'offline', mode_label: 'Offline' };
+      state.me = state.me && state.me.id ? state.me : { balance: null, vip: false, has_api_key: false, keys: [], cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'offline', mode_label: 'Offline' };
+      state.keys = [];
       state.services = (state.services && state.services.length) ? state.services : FALLBACK_SERVICES;
       state.orders = state.orders || [];
       if (!state.selected && state.services.length) state.selected = state.services.find(s => !s.vip_only) || state.services[0];
-      setMode('offline', 'Offline');
+      state.syncSource = 'Standby';
+      setMode('warn', 'Open from Bot');
       renderHero();
       renderServices();
       renderWallet();
       renderOrders();
       updateCalc();
-      toast(reason || 'Live data unavailable. Open from the Telegram bot for real-time sync.', 'warn', 4200);
+      toast(reason || 'Open this Mini App from the Telegram bot for real-time sync.', 'warn', 3800);
       return false;
+    }
+
+    let fbSubscribedUid = '';
+    function ensureFirebaseSubscription() {
+      if (!uid || fbSubscribedUid === uid) return;
+      if (!window.MRBFirebase || !window.MRBFirebase.subscribeUserSnapshot) return;
+      fbSubscribedUid = uid;
+      window.MRBFirebase.subscribeUserSnapshot(uid, (fbData, src) => {
+        const label = src === 'bot_sync' ? 'Bot Sync' : 'Firebase Live';
+        const changed = applyFreshSnapshot(fbData, label);
+        if (changed) hideSplash();
+      });
     }
 
     async function loadBootstrap(manualOrSilent) {
       const manual = manualOrSilent === true;
-      const silent = manualOrSilent === 'silent';
       const btn = $('refreshBtn');
       if (btn) btn.classList.add('spin');
+      ensureFirebaseSubscription();
+
+      const urlSnap = await decodeSnapshotFromUrl().catch(() => null);
+      const cached = loadCache();
+
+      // Immediate local/URL snapshot hydration so UI never stalls
+      const initialBest = pickFreshestSnapshot([
+        { data: urlSnap, label: 'Bot Sync' },
+        { data: cached, label: 'Cached' }
+      ]);
+      if (initialBest && !state.loaded) {
+        applyFreshSnapshot(initialBest.data, initialBest.label);
+        hideSplash();
+      }
+
       try {
-        if (!uid || !token) {
-          hideSplash();
-          // Exclusive fallback for missing session context: local cache -> Firebase snapshot.
-          const cached = loadCache();
-          if (cached && cached.ok) {
-            state.loaded = true;
-            applyBootstrap(cached);
-            setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Cached');
-            toast('Showing last saved real data. Open from Telegram bot for live sync.', 'warn', 3200);
-            return;
-          }
+        if (canDirectHttp()) {
+          const r = await api('/api/bootstrap?uid=' + encodeURIComponent(uid), { timeoutMs: 10000 });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+          applyFreshSnapshot(d, 'Live API');
           try {
-            if (window.MRBFirebase && window.MRBFirebase.whenReady) await window.MRBFirebase.whenReady();
-            const fbSnap = window.MRBFirebase && uid ? await window.MRBFirebase.loadBootstrapSnapshot(uid) : null;
-            if (fbSnap && fbSnap.ok) {
-              state.loaded = true;
-              applyBootstrap(fbSnap);
-              saveCache(fbSnap);
-              setMode((fbSnap.user && fbSnap.user.mode) || 'online', ((fbSnap.user && fbSnap.user.mode_label) || 'Online') + ' • Firebase');
-              toast('Showing Firebase backup data. Open from Telegram bot for live sync.', 'warn', 3200);
-              return;
+            if (window.MRBFirebase && window.MRBFirebase.whenReady) {
+              window.MRBFirebase.whenReady().then(() => window.MRBFirebase.saveBootstrapSnapshot(uid, d)).catch(() => {});
             }
           } catch (_) {}
-          applyCachedOrEmpty('Open this Mini App from the Telegram bot to load your real balance & orders.');
+          hideSplash();
+          if (manual) toast('Live data synced (balance, keys & orders).', 'good');
           return;
         }
-        const r = await api('/api/bootstrap?uid=' + encodeURIComponent(uid));
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
-        state.loaded = true;
-        applyBootstrap(d);
-        saveCache(d);
-        // Backup snapshot to Firebase (non-blocking; does not affect main flow).
+        throw new Error('direct_http_skipped');
+      } catch (e) {
         try {
-          if (window.MRBFirebase && window.MRBFirebase.whenReady) {
-            window.MRBFirebase.whenReady().then(() => window.MRBFirebase.saveBootstrapSnapshot(uid, d)).catch(() => {});
+          if (window.MRBFirebase && window.MRBFirebase.whenReady) await window.MRBFirebase.whenReady();
+          const fbSnap = (window.MRBFirebase && uid) ? await window.MRBFirebase.loadBootstrapSnapshot(uid) : null;
+          const best = pickFreshestSnapshot([
+            { data: fbSnap, label: 'Firebase Live' },
+            { data: urlSnap, label: 'Bot Sync' },
+            { data: cached, label: 'Cached' }
+          ]);
+          hideSplash();
+          if (best) {
+            applyFreshSnapshot(best.data, best.label);
+            // Persist urlSnap to Firebase if it is newer than fbSnap
+            if (best.label === 'Bot Sync' && uid && window.MRBFirebase && window.MRBFirebase.saveBootstrapSnapshot) {
+              if (!fbSnap || num(urlSnap.ts) > num(fbSnap.ts)) {
+                window.MRBFirebase.saveBootstrapSnapshot(uid, urlSnap).catch(() => {});
+              }
+            }
+            if (manual) toast('Synced via ' + best.label + '.', 'good');
+            return;
           }
         } catch (_) {}
+
         hideSplash();
-        if (manual) toast('Live data synced (balance/orders/services).', 'good');
-      } catch (e) {
-        console.error(e);
-        hideSplash();
-        // Exclusive fallback when live API fails: local cache first, then Firebase snapshot.
-        const cached = loadCache();
-        if (cached && cached.ok) {
-          state.loaded = true;
-          applyBootstrap(cached);
-          setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Reconnecting');
-          toast('Live sync reconnecting… showing last real data.', 'warn', 3200);
-        } else {
-          let usedFirebase = false;
-          try {
-            if (window.MRBFirebase && window.MRBFirebase.whenReady) await window.MRBFirebase.whenReady();
-            const fbSnap = window.MRBFirebase && uid ? await window.MRBFirebase.loadBootstrapSnapshot(uid) : null;
-            if (fbSnap && fbSnap.ok) {
-              state.loaded = true;
-              applyBootstrap(fbSnap);
-              saveCache(fbSnap);
-              setMode((fbSnap.user && fbSnap.user.mode) || 'online', ((fbSnap.user && fbSnap.user.mode_label) || 'Online') + ' • Firebase backup');
-              toast('Live API unavailable. Showing Firebase backup real data.', 'warn', 3500);
-              usedFirebase = true;
-            }
-          } catch (_) {}
-          if (!usedFirebase) applyCachedOrEmpty('Live sync unavailable right now. Showing last real data if available.');
+        if (!state.loaded) {
+          applyCachedOrEmpty('Open this Mini App from the Telegram bot to load your real balance & orders.');
+        } else if (manual) {
+          toast('Using latest synced data (' + (state.syncSource || 'Firebase') + ').', 'warn', 2600);
         }
       } finally {
         if (btn) btn.classList.remove('spin');
@@ -1285,6 +1512,181 @@
     function hideSplash() {
       const sp = $('splash');
       if (sp) sp.classList.add('hide');
+    }
+
+    async function makeAuthSig(requestId, action) {
+      if (!token || !uid) return '';
+      try {
+        const msg = String(uid) + ':' + String(requestId) + ':' + String(action);
+        const bytes = await hmacSha256(token, new TextEncoder().encode(msg));
+        return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function runResilientAction(action, httpPath, bodyPayload, requestId) {
+      // 1. Direct HTTP API when available
+      if (canDirectHttp()) {
+        try {
+          const { res, data } = await apiJson(httpPath + (httpPath.includes('?') ? '&' : '?') + 'uid=' + encodeURIComponent(uid), {
+            method: 'POST',
+            timeoutMs: 20000,
+            body: JSON.stringify(Object.assign({}, bodyPayload, { request_id: requestId }))
+          });
+          // Server responded cleanly -> never duplicate via bridge
+          return { via: 'http', httpOk: res.ok, data: data || {} };
+        } catch (httpErr) {
+          // Network/timeout failure: recover by request_id before falling back
+          if (action === 'place_order') {
+            try {
+              const rr = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 8000 });
+              const dd = await rr.json().catch(() => ({}));
+              if (dd && dd.ok && dd.found && dd.order) {
+                return { via: 'http_recover', httpOk: true, data: dd };
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      // 2. Firebase Bridge Command Queue (works on GitHub Pages without HTTP tunnel)
+      if (uid && (token || initData) && window.MRBFirebase && window.MRBFirebase.sendCommand) {
+        const authSig = await makeAuthSig(requestId, action);
+        const fbRes = await window.MRBFirebase.sendCommand(uid, action, bodyPayload, requestId, authSig, initData, 24000);
+        if (fbRes && fbRes.error !== 'firebase_unavailable' && fbRes.error !== 'firebase_write_error') {
+          return { via: 'firebase', httpOk: !!fbRes.ok, data: fbRes };
+        }
+      }
+
+      return { via: 'none', httpOk: false, data: { ok: false, error: 'network_unavailable', message: 'Cannot reach bot backend right now. Please try again shortly.' } };
+    }
+
+    function applyUserActionDelta(d) {
+      if (!d || typeof d !== 'object') return;
+      if (d.snapshot && d.snapshot.ok) {
+        applyFreshSnapshot(d.snapshot, d.viaLabel || state.syncSource || 'Live Sync');
+        return;
+      }
+      if (d.balance !== undefined && d.balance !== null && state.me) {
+        state.me.balance = num(d.balance);
+      }
+      if (Array.isArray(d.keys) && state.me) {
+        state.me.keys = d.keys;
+        state.keys = d.keys;
+      }
+      if (d.has_api_key !== undefined && state.me) state.me.has_api_key = !!d.has_api_key;
+      if (d.api_key_masked !== undefined && state.me) state.me.api_key_masked = String(d.api_key_masked || '');
+      if (d.order && d.order.id) {
+        const exists = (state.orders || []).some(x => String(x.id) === String(d.order.id));
+        if (!exists) state.orders = [d.order, ...(state.orders || [])];
+      }
+      state.lastSyncTs = Math.max(state.lastSyncTs, Math.floor(Date.now() / 1000));
+      renderHero(); renderWallet(); renderOrders(); updateCalc();
+    }
+
+    async function doConnectKey(mode) {
+      if (state.keyBusy) return;
+      const input = $('apiKeyInput');
+      const key = (input ? input.value : '').trim();
+      if (!key || key.length < 8 || key.length > 256 || /\s/.test(key)) {
+        return toast('Invalid API key format. Paste a valid key without spaces.', 'bad');
+      }
+      if (!uid || (!token && !initData)) {
+        return toast('Open this Mini App from the Telegram bot first to link your account.', 'bad');
+      }
+      const requestId = makeRequestId('key');
+      state.keyBusy = true;
+      const btn1 = $('connectKeyBtn');
+      const btn2 = $('addReserveKeyBtn');
+      if (btn1) { btn1.disabled = true; btn1.textContent = mode === 'reserve' ? 'Connecting…' : 'Verifying…'; }
+      if (btn2) btn2.disabled = true;
+      renderKeysManager();
+      try {
+        const res = await runResilientAction(
+          'connect_key',
+          '/api/connect_key',
+          { api_key: key, mode: mode || 'connect' },
+          requestId
+        );
+        const d = res.data || {};
+        if (!d.ok) {
+          throw new Error(d.message || d.error || 'Could not connect API key.');
+        }
+        if (input) input.value = '';
+        applyUserActionDelta(d);
+        toast(d.duplicate ? 'Key already synced.' : (mode === 'reserve' ? '✅ Reserve key added & synced with bot!' : '✅ API Key connected & balance synced!'), 'good', 4500);
+        await loadBootstrap('silent');
+      } catch (e) {
+        toast(e.message || 'Could not connect API key.', 'bad', 4500);
+      } finally {
+        state.keyBusy = false;
+        if (btn1) { btn1.disabled = false; btn1.textContent = '🔗 Connect / Update Key'; }
+        if (btn2) btn2.disabled = false;
+        renderKeysManager();
+      }
+    }
+
+    async function doSetActiveKey(keyId) {
+      if (state.keyBusy || !keyId) return;
+      const requestId = makeRequestId('swkey');
+      state.keyBusy = true;
+      renderKeysManager();
+      try {
+        const res = await runResilientAction('set_active_key', '/api/set_active_key', { key_id: keyId }, requestId);
+        const d = res.data || {};
+        if (!d.ok) throw new Error(d.message || d.error || 'Could not switch key.');
+        applyUserActionDelta(d);
+        toast('✅ Active API key switched & balance synced.', 'good');
+        await loadBootstrap('silent');
+      } catch (e) {
+        toast(e.message || 'Switch key failed.', 'bad');
+      } finally {
+        state.keyBusy = false;
+        renderKeysManager();
+      }
+    }
+
+    async function doRemoveKey(keyId) {
+      if (state.keyBusy || !keyId) return;
+      const requestId = makeRequestId('rmkey');
+      state.keyBusy = true;
+      renderKeysManager();
+      try {
+        const res = await runResilientAction('remove_key', '/api/remove_key', { key_id: keyId }, requestId);
+        const d = res.data || {};
+        if (!d.ok) throw new Error(d.message || d.error || 'Could not remove key.');
+        applyUserActionDelta(d);
+        toast('🗑 Key removed & synced with bot.', 'good');
+        await loadBootstrap('silent');
+      } catch (e) {
+        toast(e.message || 'Remove key failed.', 'bad');
+      } finally {
+        state.keyBusy = false;
+        renderKeysManager();
+      }
+    }
+
+    async function doRefreshKeys() {
+      if (state.keyBusy) return;
+      const requestId = makeRequestId('rfkey');
+      state.keyBusy = true;
+      const btn = $('refreshKeysBtn');
+      if (btn) btn.textContent = 'Syncing…';
+      try {
+        const res = await runResilientAction('refresh_keys', '/api/refresh_keys', {}, requestId);
+        const d = res.data || {};
+        if (!d.ok) throw new Error(d.message || d.error || 'Refresh failed');
+        applyUserActionDelta(d);
+        toast('🔄 Key health & balances refreshed.', 'good');
+        await loadBootstrap('silent');
+      } catch (e) {
+        toast(e.message || 'Refresh failed.', 'bad');
+      } finally {
+        state.keyBusy = false;
+        if (btn) btn.textContent = '🔄 Refresh Keys';
+        renderKeysManager();
+      }
     }
 
     async function doPlaceOrder() {
@@ -1297,104 +1699,56 @@
       if (!link) return toast('TikTok ভিডিও/পোস্ট দিন।', 'bad');
       if (!/^https?:\/\//i.test(link)) return toast('সঠিক TikTok ভিডিও/পোস্ট দিন।', 'bad');
 
-      // One stable request_id for this single user action (prevents double order/charge on retry/fallback).
       const requestId = makeRequestId('order');
       state.placing = true;
       updateCalc();
 
-      // Exclusive fallback:
-      // 1) Direct backend API (real-time balance/order sync) when available.
-      // 2) Telegram WebApp sendData -> bot handler (only if direct API path is unavailable).
-      // Never run both for the same action.
-      const canHttp = !!((apiBase || (location.origin && !String(location.hostname||'').endsWith('github.io'))) && uid && token);
-      if (!canHttp && tg && tg.initData && tg.sendData) {
-        try {
-          tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
-          toast('Order sent to the bot. Balance/order will sync automatically.', 'good', 4500);
-          state.placing = false;
-          updateCalc();
-          closeSheet();
-          setTimeout(() => { try { if (tg.close) tg.close(); } catch (e) {} }, 650);
-          return;
-        } catch (e) {
-          /* fall through */
-        }
-      }
-
       try {
-        const { res: r, data: d } = await apiJson('/api/place_order?uid=' + encodeURIComponent(uid), {
-          method: 'POST',
-          timeoutMs: 20000,
-          body: JSON.stringify({ service_id: svc.id, link: link, quantity: qty, request_id: requestId })
-        });
-        if (!r.ok || !d.ok) {
-          // If server responded with error, do NOT fallback (avoids double). Show error.
+        const res = await runResilientAction(
+          'place_order',
+          '/api/place_order',
+          { service_id: svc.id, link: link, quantity: qty },
+          requestId
+        );
+        const d = res.data || {};
+        if (d.ok) {
+          const rec = d.order || {};
+          const oid = String(rec.api_order_id || rec.id || '').trim();
+          state.cooldownLeft = num((state.me.cooldown_minutes_default || 10) * 60);
+          applyUserActionDelta(d);
+          if (oid) {
+            const idInput = $('orderId');
+            if (idInput) idInput.value = oid;
+            const msgEl = $('orderCheckMsg');
+            if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span> · Synced with bot!';
+            toast((d.duplicate ? '✅ Already placed (same request). ' : '✅ Order placed! Balance updated. ') + 'Order ID: ' + oid, 'good', 6500);
+          } else {
+            toast(d.duplicate ? 'Order already processed. Syncing...' : 'Order placed. Balance deducted and synced...', 'good', 5000);
+          }
+          closeSheet();
+          await loadBootstrap('silent');
+          if (oid) checkOrder(oid, true).catch(() => {});
+          return;
+        }
+
+        // If server or bridge explicitly returned a business error (cooldown, invalid_link, no_balance, etc.), do NOT fallback to sendData
+        if (res.via === 'http' || (res.via === 'firebase' && d.error !== 'bridge_timeout')) {
           const msg = d.error === 'use_bot_place_order'
             ? 'Please place this order from the Telegram bot for secure key validation.'
-            : (d.message || d.error || ('Order failed (HTTP ' + r.status + ')'));
+            : (d.message || d.error || 'Order failed');
           throw new Error(msg);
         }
-        const rec = d.order || {};
-        const oid = String(rec.api_order_id || rec.api_orderId || rec.id || '').trim();
-        // Immediate local balance update (real-time), then full sync.
-        if (d.balance !== undefined && d.balance !== null && state.me) {
-          state.me.balance = num(d.balance);
-          state.cooldownLeft = num((state.me.cooldown_minutes_default || 10) * 60);
-          renderHero(); renderWallet(); updateCalc();
-        }
-        if (oid) {
-          const idInput = $('orderId');
-          if (idInput) idInput.value = oid;
-          const msgEl = $('orderCheckMsg');
-          if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span> · Remaining balance syncing...';
-          toast((d.duplicate ? '✅ Already placed (same request). ' : '✅ Order placed! Charged amount deducted. ') + 'Order ID: ' + oid, 'good', 7000);
-        } else {
-          toast(d.duplicate ? 'Order already processed. Syncing...' : 'Order placed. Balance deducted and syncing...', 'good', 5000);
-        }
-        await loadBootstrap('silent');
-        if (oid) checkOrder(oid, true).catch(() => {});
-      } catch (e) {
-        // Exclusive fallback ONLY when direct API had no confirmed response (network/timeout).
-        // 1) Recovery check by request_id (prevents double).
-        // 2) Telegram bot fallback with SAME request_id (bot dedupes).
-        // 3) Poll shared state to confirm.
-        let recovered = false;
-        try {
-          const rr = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 10000 });
-          const dd = await rr.json().catch(() => ({}));
-          if (dd && dd.ok && dd.found && dd.order) {
-            recovered = true;
-            const rec = dd.order || {};
-            const oid = String(rec.api_order_id || rec.api_orderId || rec.id || '').trim();
-            if (dd.balance !== undefined && state.me) { state.me.balance = num(dd.balance); renderHero(); renderWallet(); updateCalc(); }
-            toast('✅ Order confirmed after reconnect (no double charge). Order ID: ' + (oid || '—'), 'good', 7000);
-            await loadBootstrap('silent');
-            if (oid) checkOrder(oid, true).catch(() => {});
-          }
-        } catch (_) {}
 
-        if (!recovered) {
-          const canTgFallback = !!(tg && tg.initData && tg.sendData);
-          if (canTgFallback) {
-            try {
-              tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
-              toast('Network lag detected. Sent to bot fallback (same request, no double). Syncing...', 'warn', 5000);
-              // Poll a few times for shared-state confirmation.
-              for (let i = 0; i < 6 && !recovered; i++) {
-                await new Promise(r => setTimeout(r, 2500));
-                try {
-                  await loadBootstrap('silent');
-                  const chk = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 8000 });
-                  const cd = await chk.json().catch(() => ({}));
-                  if (cd && cd.ok && cd.found) { recovered = true; toast('✅ Order synced via bot/shared state.', 'good', 4500); break; }
-                } catch (_) {}
-              }
-              if (!recovered) closeSheet();
-              return;
-            } catch (_) {}
-          }
-          toast((e && e.message) ? e.message : 'Network issue. Please refresh; duplicate charge is protected.', 'bad', 5000);
+        // Exclusive final fallback only when HTTP & Firebase Bridge were unreachable
+        if (tg && tg.initData && tg.sendData) {
+          tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
+          toast('Order sent via Telegram fallback (same request ID, no double charge).', 'warn', 5000);
+          closeSheet();
+          return;
         }
+        throw new Error(d.message || 'Network unavailable. Duplicate charge is protected.');
+      } catch (e) {
+        toast((e && e.message) ? e.message : 'Order failed.', 'bad', 5000);
       } finally {
         state.placing = false;
         updateCalc();
@@ -1406,12 +1760,29 @@
       const box = $('orderCheckMsg');
       if (!oid) { box.className = 'notice bad'; box.textContent = 'Enter an order ID.'; return; }
       $('orderId').value = oid;
-      switchTab('orders');
+      if (!silent) switchTab('orders');
       box.className = 'notice'; box.textContent = 'Checking live status…';
       try {
-        const r = await api('/api/order_status?uid=' + encodeURIComponent(uid) + '&order_id=' + encodeURIComponent(oid));
-        const d = await r.json();
-        if (!d.ok) throw new Error(d.error === 'order_not_found' ? 'Order not found for this account.' : (d.error || 'Check failed'));
+        let d = null;
+        if (canDirectHttp()) {
+          try {
+            const r = await api('/api/order_status?uid=' + encodeURIComponent(uid) + '&order_id=' + encodeURIComponent(oid));
+            d = await r.json();
+          } catch (_) { d = null; }
+        }
+        if (!d && uid && (token || initData) && window.MRBFirebase && window.MRBFirebase.sendCommand) {
+          const rid = makeRequestId('st');
+          const sig = await makeAuthSig(rid, 'order_status');
+          d = await window.MRBFirebase.sendCommand(uid, 'order_status', { order_id: oid }, rid, sig, initData, 16000);
+        }
+        if (!d || !d.ok) {
+          const localMatch = (state.orders || []).find(x => String(x.id) === String(oid) || String(x.api_order_id) === String(oid));
+          if (localMatch) {
+            d = { ok: true, order: localMatch };
+          } else {
+            throw new Error((d && (d.message || d.error)) === 'order_not_found' ? 'Order not found for this account.' : ((d && (d.message || d.error)) || 'Check failed'));
+          }
+        }
         const o = d.order || {};
         const refunded = String(o.refunded || '').toLowerCase() === 'yes';
         if (d.balance !== undefined && d.balance !== null && state.me) {
@@ -1434,10 +1805,11 @@
       oid = String(oid || $('orderId').value || '').trim();
       if (!oid) return toast('Enter an order ID first.', 'bad');
       $('orderId').value = oid;
+      const rid = makeRequestId('refill');
       try {
-        const r = await api('/api/refill?uid=' + encodeURIComponent(uid), { method: 'POST', body: JSON.stringify({ order_id: oid }) });
-        const d = await r.json();
-        if (!d.ok) throw new Error(d.error || 'Refill request failed');
+        const res = await runResilientAction('refill', '/api/refill', { order_id: oid }, rid);
+        const d = res.data || {};
+        if (!d.ok) throw new Error(d.message || d.error || 'Refill request failed');
         toast('Refill request submitted. Admin will review it.', 'good');
         const box = $('orderCheckMsg');
         box.className = 'notice good';
@@ -1456,15 +1828,7 @@
       setTimeout(() => openSheet(svc.id, { link: o.link || '', qty: num(o.quantity) || svc.min }), 120);
     }
 
-    function openMiniAppLink() {
-      // No external link/popup. Mini App is opened only via Telegram bot button.
-      try { haptic('light'); } catch (e) {}
-      toast('এই মিনি অ্যাপটি Telegram বটের ভেতর থেকেই ব্যবহার করুন।', 'warn', 2200);
-    }
-
     function bind() {
-      const cornerOpen = $('cornerOpenBtn');
-      if (cornerOpen) cornerOpen.addEventListener('click', openMiniAppLink);
       $('search').addEventListener('input', () => { state.query = $('search').value; renderServices(); });
       $('filters').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-filter]');
@@ -1500,8 +1864,37 @@
       $('sheetOverlay').addEventListener('click', (e) => { if (e.target === $('sheetOverlay')) closeSheet(); });
       $('checkOrderBtn').addEventListener('click', () => checkOrder());
       $('refillBtn').addEventListener('click', () => requestRefill());
-      $('refreshBtn').addEventListener('click', () => loadBootstrap(true));
+      $('refreshBtn').addEventListener('click', () => { haptic('light'); loadBootstrap(true); });
       $('orderId').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkOrder(); });
+
+      // API Key Manager listeners
+      const heroKeyBtn = $('heroKeyBtn');
+      if (heroKeyBtn) heroKeyBtn.addEventListener('click', () => {
+        haptic('light');
+        switchTab('wallet');
+        setTimeout(() => { const el = $('apiKeyInput'); if (el) el.focus(); }, 180);
+      });
+      const toggleVis = $('toggleKeyVisBtn');
+      if (toggleVis) toggleVis.addEventListener('click', () => {
+        const inp = $('apiKeyInput');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        toggleVis.textContent = inp.type === 'password' ? '👁' : '🙈';
+      });
+      const connectBtn = $('connectKeyBtn');
+      if (connectBtn) connectBtn.addEventListener('click', () => doConnectKey('connect'));
+      const reserveBtn = $('addReserveKeyBtn');
+      if (reserveBtn) reserveBtn.addEventListener('click', () => doConnectKey('reserve'));
+      const refreshKeysBtn = $('refreshKeysBtn');
+      if (refreshKeysBtn) refreshKeysBtn.addEventListener('click', doRefreshKeys);
+      const keysList = $('keysList');
+      if (keysList) keysList.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-activate-key]');
+        if (act) { doSetActiveKey(act.dataset.activateKey); return; }
+        const rm = e.target.closest('[data-remove-key]');
+        if (rm) { doRemoveKey(rm.dataset.removeKey); }
+      });
+
       $('copyBkash').addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(state.bkash);
@@ -1547,6 +1940,50 @@
       return { res, data };
     }
 
+    function b64urlToBytes(s) {
+      s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+      const pad = '='.repeat((4 - (s.length % 4)) % 4);
+      const bin = atob(s + pad);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function hmacSha256(keyText, bytes) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(String(keyText || '')), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+      const sig = await crypto.subtle.sign('HMAC', key, bytes);
+      return new Uint8Array(sig);
+    }
+    function bytesEq(a,b){ if(!a||!b||a.length!==b.length) return false; let x=0; for(let i=0;i<a.length;i++) x|=a[i]^b[i]; return x===0; }
+    async function tryDecompress(bytes) {
+      if (typeof DecompressionStream === 'undefined') return bytes;
+      for (const fmt of ['deflate', 'deflate-raw']) {
+        try {
+          const ds = new DecompressionStream(fmt);
+          const stream = new Blob([bytes]).stream().pipeThrough(ds);
+          const ab = await new Response(stream).arrayBuffer();
+          return new Uint8Array(ab);
+        } catch (e) {}
+      }
+      return bytes;
+    }
+    async function decodeSnapshotFromUrl() {
+      if (!snapParam || !token) return null;
+      try {
+        const blob = b64urlToBytes(snapParam);
+        if (blob.length < 17) return null;
+        const sig = blob.slice(0,16);
+        const comp = blob.slice(16);
+        const good = (await hmacSha256(token, comp)).slice(0,16);
+        if (!bytesEq(sig, good)) return null;
+        const rawBytes = await tryDecompress(comp);
+        const txt = new TextDecoder().decode(rawBytes);
+        const data = JSON.parse(txt);
+        if (data && data.ok && data.user) return data;
+      } catch (e) {}
+      return null;
+    }
+
     function startSessionTimer() {
       const el = $('sessionTimer');
       const box = $('sessionNotice');
@@ -1555,7 +1992,7 @@
         if (sessionLeft <= 60 && box) { box.classList.remove('warn'); box.classList.add('bad'); }
         if (sessionLeft <= 0) {
           if (el) el.textContent = '00:00';
-          toast('⏰ 5:00 session ended — auto re-syncing balance/orders...', 'warn', 4000);
+          toast('⏰ 5:00 session ended — auto re-syncing balance/orders...', 'warn', 3500);
           loadBootstrap('silent').catch(() => {});
           const oid = (($('orderId') || {}).value || '').trim();
           if (oid) checkOrder(oid, true).catch(() => {});
@@ -1569,15 +2006,15 @@
       clearInterval(sessionTimerId);
       sessionTimerId = setInterval(tick, 1000);
     }
+
     function startLiveSync() {
       clearInterval(liveSyncId);
-      // Poll shared backend state so bot-side changes (data/users.json/orders.json) appear in Mini App.
       liveSyncId = setInterval(async () => {
         try {
           await loadBootstrap('silent');
           const oid = (($('orderId') || {}).value || '').trim();
           if (oid && state.activeTab === 'orders') await checkOrder(oid, true);
-        } catch (e) { /* silent */ }
+        } catch (e) {}
       }, 15000);
     }
 
@@ -1596,17 +2033,7 @@
     startSessionTimer();
     startLiveSync();
     tickTimer = setInterval(tick, 1000);
-    // Safety net: never leave the splash blocking the UI if the panel is slow.
-    setTimeout(() => { if (!state.loaded) hideSplash(); }, 7000);
+    setTimeout(() => { if (!state.loaded) hideSplash(); }, 6000);
   </script>
-  <!--
-    SPECIAL WARNING / বিশেষ সতর্কতা (Hosting):
-    - GitHub Pages can host ONLY this static index.html (frontend). It CANNOT run Python.
-    - The Python backend/bot (main.py) must run on a separate server: Render, Railway, VPS, Termux + tunnel, etc.
-    - After deploying main.py, set DEFAULT_API_BASE in this file to your backend public HTTPS URL,
-      or open with ?api=YOUR_BACKEND_URL&uid=USER_ID&token=TOKEN
-    - CORS is enabled in main.py for GitHub Pages / cross-origin access.
-    - Real-time sync depends on the same backend reading/writing data/users.json and data/orders.json.
-  -->
 </body>
 </html>
