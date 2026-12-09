@@ -355,6 +355,12 @@
     <p class="small muted" style="margin-top:-6px">Securing live panel data…</p>
   </div>
 
+  <!-- Premium corner Open button (opens hidden Mini App link; URL not shown in UI) -->
+  <button class="corner-open" id="cornerOpenBtn" type="button" aria-label="Open" title="Open">
+    <span class="spark"></span>
+    <span>Open</span>
+  </button>
+
   <div class="app" id="app">
     <!-- Top bar -->
     <header class="topbar">
@@ -568,8 +574,8 @@
 
       <div style="margin-top:16px">
         <div class="field">
-          <label for="link">TikTok Link</label>
-          <input class="input" id="link" inputmode="url" placeholder="https://www.tiktok.com/@user/video/…" />
+          <label for="link">TikTok ভিডিও/পোস্ট</label>
+          <input class="input" id="link" inputmode="url" placeholder="TikTok ভিডিও/পোস্ট লিখুন" />
         </div>
         <div class="field" style="margin-top:12px">
           <label for="qty">Quantity</label>
@@ -609,13 +615,15 @@
       } catch (e) {}
     }
 
+    // Internal Mini App endpoint is managed by Telegram bot button (not shown).
+
     // ===================== CONFIG (GitHub Pages friendly) =====================
     // IMPORTANT: GitHub Pages can host ONLY static HTML/CSS/JS. It CANNOT run Python.
     // Run main.py (bot + API server) on a separate server (Render/Railway/VPS/Termux tunnel),
     // then set DEFAULT_API_BASE below to that server's public HTTPS URL.
-    // Example: const DEFAULT_API_BASE = "https://your-backend.example.com";
+    // Example: const DEFAULT_API_BASE = "https://YOUR-BACKEND-DOMAIN";
     const DEFAULT_API_BASE = ""; // <-- change this for GitHub Pages hosting
-    // You can also pass ?api=https://your-backend.example.com&uid=...&token=...
+    // You can also pass ?api=YOUR_BACKEND_URL&uid=...&token=...
     const qs = new URLSearchParams(location.search);
     const uid = qs.get('uid') || '';
     const token = qs.get('token') || '';
@@ -827,7 +835,7 @@
         const category = o.category || svcMeta.category || '';
         const refunded = String(o.refunded || '').toLowerCase() === 'yes';
         const link = String(o.link || '');
-        const shortLink = link.length > 46 ? link.slice(0, 46) + '…' : link;
+        const shortLink = link ? 'TikTok ভিডিও সেভ আছে (hidden)' : '';
         return '<div class="order">'
           + '<div class="order-top"><div class="order-title">#' + esc(o.id) + ' · ' + esc(title) + '<small>' + esc(catLabel({ category: category })) + '</small></div>'
           + '<span class="status ' + statusClass(o.status) + '">' + esc(o.status || 'Pending') + '</span></div>'
@@ -1035,8 +1043,8 @@
       if (!verdict.ok) return toast(verdict.msg, verdict.type || 'bad');
       const link = $('link').value.trim();
       const qty = verdict.qty;
-      if (!link) return toast('Enter a TikTok link.', 'bad');
-      if (!/^https?:\/\//i.test(link)) return toast('Link must start with http:// or https://', 'bad');
+      if (!link) return toast('TikTok ভিডিও/পোস্ট দিন।', 'bad');
+      if (!/^https?:\/\//i.test(link)) return toast('সঠিক TikTok ভিডিও/পোস্ট দিন।', 'bad');
 
       state.placing = true;
       updateCalc();
@@ -1138,7 +1146,14 @@
       setTimeout(() => openSheet(svc.id, { link: o.link || '', qty: num(o.quantity) || svc.min }), 120);
     }
 
+    function openMiniAppLink() {
+      try { haptic('light'); } catch (e) {}
+      toast('এই অ্যাপটি Telegram বটের ভেতরেই ব্যবহার করুন। কোনো বাহ্যিক লিংক খোলা হবে না।', 'warn', 3200);
+    }
+
     function bind() {
+      const cornerOpen = $('cornerOpenBtn');
+      if (cornerOpen) cornerOpen.addEventListener('click', openMiniAppLink);
       $('search').addEventListener('input', () => { state.query = $('search').value; renderServices(); });
       $('filters').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-filter]');
@@ -1269,7 +1284,7 @@
     - GitHub Pages can host ONLY this static index.html (frontend). It CANNOT run Python.
     - The Python backend/bot (main.py) must run on a separate server: Render, Railway, VPS, Termux + tunnel, etc.
     - After deploying main.py, set DEFAULT_API_BASE in this file to your backend public HTTPS URL,
-      or open with ?api=https://YOUR-BACKEND-URL&uid=USER_ID&token=TOKEN
+      or open with ?api=YOUR_BACKEND_URL&uid=USER_ID&token=TOKEN
     - CORS is enabled in main.py for GitHub Pages / cross-origin access.
     - Real-time sync depends on the same backend reading/writing data/users.json and data/orders.json.
   -->
