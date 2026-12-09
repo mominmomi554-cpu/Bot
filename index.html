@@ -634,17 +634,65 @@
     try { storedApi = (localStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/$/, ''); } catch (e) {}
     const apiBase = (apiFromQs || window.MRBOOST_API_BASE || storedApi || DEFAULT_API_BASE || '').replace(/\/$/, '');
 
-    const api = (path, opts = {}) => {
-      let url = apiBase ? (apiBase + path) : path;
-      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
-      if (token) {
-        headers['X-MRBOOST-TOKEN'] = token;
-        if (!/[?&]token=/.test(url)) {
-          url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+    function apiCandidates(path) {
+      const out = [];
+      const push = (u) => { if (!u) return; if (!out.includes(u)) out.push(u); };
+      const norm = (b) => (b || '').replace(/\/$/, '');
+      const bases = [];
+      pushBase = (b) => { b = norm(b); if (b && !bases.includes(b)) bases.push(b); };
+      pushBase(apiBase);
+      try {
+        const o = norm(location.origin || '');
+        const host = (location.hostname || '').toLowerCase();
+        // Same-backend hosting fallback (Render/VPS/local). Avoid github.io static host as API base.
+        if (o && !host.endsWith('github.io')) pushBase(o);
+      } catch (e) {}
+      // If no base (relative), still try relative path.
+      if (!bases.length) bases.push('');
+      for (const b of bases) push(b ? (b + path) : path);
+      return out;
+    }
+
+    async function fetchWithTimeout(url, opts, ms) {
+      const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const t = setTimeout(() => { try { ctrl && ctrl.abort(); } catch (e) {} }, ms || 12000);
+      try {
+        const merged = Object.assign({ mode: 'cors' }, opts || {});
+        if (ctrl) merged.signal = ctrl.signal;
+        return await fetch(url, merged);
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    const api = async (path, opts = {}) => {
+      const urls = apiCandidates(path);
+      let lastErr = null;
+      for (let i = 0; i < urls.length; i++) {
+        let url = urls[i];
+        const headers = Object.assign({ 'Content-Type': 'application/json' }, (opts.headers || {}));
+        if (token) {
+          headers['X-MRBOOST-TOKEN'] = token;
+          if (!/[?&]token=/.test(url)) {
+            url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
+          }
+        }
+        try {
+          const res = await fetchWithTimeout(url, Object.assign({}, opts, { headers }), opts.timeoutMs || 12000);
+          // If server responded, use it (even 4xx/5xx) — no fallback to avoid duplicate side effects.
+          if (res) {
+            // For POST actions, never try next candidate after an actual HTTP response.
+            const method = String((opts.method || 'GET')).toUpperCase();
+            if (method !== 'GET' && i > 0) { /* already sequential */ }
+            return res;
+          }
+        } catch (e) {
+          lastErr = e;
+          // Network/timeout/DNS/CORS failure -> try next candidate (GET safe; POST only when no response received).
+          continue;
         }
       }
-      // mode:'cors' supports GitHub Pages -> separate Python backend calls.
-      return fetch(url, Object.assign({ mode: 'cors' }, opts, { headers }));
+      throw lastErr || new Error('Network unavailable');
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1079,7 +1127,7 @@
       } catch (e) {
         console.error(e);
         hideSplash();
-        applyCachedOrEmpty('Live sync unavailable right now. Showing last real data if available.');
+        applyCachedOrEmpty('Live sync reconnecting… showing last real data if available.');
       } finally {
         if (btn) btn.classList.remove('spin');
       }
@@ -1100,16 +1148,20 @@
       if (!link) return toast('TikTok ভিডিও/পোস্ট দিন।', 'bad');
       if (!/^https?:\/\//i.test(link)) return toast('সঠিক TikTok ভিডিও/পোস্ট দিন।', 'bad');
 
+      // One stable request_id for this single user action (prevents double order/charge on retry/fallback).
+      const requestId = makeRequestId('order');
       state.placing = true;
       updateCalc();
 
-      // Prefer direct HTTP to backend so Mini App can show real deducted balance + order history immediately.
-      // If backend API is not configured (e.g. static GitHub page opened without ?api=...), fall back to Telegram bot.
-      const canHttp = !!(apiBase && uid && token);
+      // Exclusive fallback:
+      // 1) Direct backend API (real-time balance/order sync) when available.
+      // 2) Telegram WebApp sendData -> bot handler (only if direct API path is unavailable).
+      // Never run both for the same action.
+      const canHttp = !!((apiBase || (location.origin && !String(location.hostname||'').endsWith('github.io'))) && uid && token);
       if (!canHttp && tg && tg.initData && tg.sendData) {
         try {
-          tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty }));
-          toast('Order sent to the bot. Balance/order will sync when you reopen or after bot confirms.', 'good', 4500);
+          tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
+          toast('Order sent to the bot. Balance/order will sync automatically.', 'good', 4500);
           state.placing = false;
           updateCalc();
           closeSheet();
@@ -1121,15 +1173,16 @@
       }
 
       try {
-        const r = await api('/api/place_order?uid=' + encodeURIComponent(uid), {
+        const { res: r, data: d } = await apiJson('/api/place_order?uid=' + encodeURIComponent(uid), {
           method: 'POST',
-          body: JSON.stringify({ service_id: svc.id, link: link, quantity: qty })
+          timeoutMs: 20000,
+          body: JSON.stringify({ service_id: svc.id, link: link, quantity: qty, request_id: requestId })
         });
-        const d = await r.json();
-        if (!d.ok) {
+        if (!r.ok || !d.ok) {
+          // If server responded with error, do NOT fallback (avoids double). Show error.
           const msg = d.error === 'use_bot_place_order'
             ? 'Please place this order from the Telegram bot for secure key validation.'
-            : (d.message || d.error || 'Order failed.');
+            : (d.message || d.error || ('Order failed (HTTP ' + r.status + ')'));
           throw new Error(msg);
         }
         const rec = d.order || {};
@@ -1145,14 +1198,54 @@
           if (idInput) idInput.value = oid;
           const msgEl = $('orderCheckMsg');
           if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span> · Remaining balance syncing...';
-          toast('✅ Order placed! Charged amount deducted. Order ID: ' + oid, 'good', 7000);
+          toast((d.duplicate ? '✅ Already placed (same request). ' : '✅ Order placed! Charged amount deducted. ') + 'Order ID: ' + oid, 'good', 7000);
         } else {
-          toast('Order placed. Balance deducted and syncing...', 'good', 5000);
+          toast(d.duplicate ? 'Order already processed. Syncing...' : 'Order placed. Balance deducted and syncing...', 'good', 5000);
         }
         await loadBootstrap('silent');
         if (oid) checkOrder(oid, true).catch(() => {});
       } catch (e) {
-        toast(e.message || 'Order failed.', 'bad');
+        // Exclusive fallback ONLY when direct API had no confirmed response (network/timeout).
+        // 1) Recovery check by request_id (prevents double).
+        // 2) Telegram bot fallback with SAME request_id (bot dedupes).
+        // 3) Poll shared state to confirm.
+        let recovered = false;
+        try {
+          const rr = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 10000 });
+          const dd = await rr.json().catch(() => ({}));
+          if (dd && dd.ok && dd.found && dd.order) {
+            recovered = true;
+            const rec = dd.order || {};
+            const oid = String(rec.api_order_id || rec.api_orderId || rec.id || '').trim();
+            if (dd.balance !== undefined && state.me) { state.me.balance = num(dd.balance); renderHero(); renderWallet(); updateCalc(); }
+            toast('✅ Order confirmed after reconnect (no double charge). Order ID: ' + (oid || '—'), 'good', 7000);
+            await loadBootstrap('silent');
+            if (oid) checkOrder(oid, true).catch(() => {});
+          }
+        } catch (_) {}
+
+        if (!recovered) {
+          const canTgFallback = !!(tg && tg.initData && tg.sendData);
+          if (canTgFallback) {
+            try {
+              tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
+              toast('Network lag detected. Sent to bot fallback (same request, no double). Syncing...', 'warn', 5000);
+              // Poll a few times for shared-state confirmation.
+              for (let i = 0; i < 6 && !recovered; i++) {
+                await new Promise(r => setTimeout(r, 2500));
+                try {
+                  await loadBootstrap('silent');
+                  const chk = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 8000 });
+                  const cd = await chk.json().catch(() => ({}));
+                  if (cd && cd.ok && cd.found) { recovered = true; toast('✅ Order synced via bot/shared state.', 'good', 4500); break; }
+                } catch (_) {}
+              }
+              if (!recovered) closeSheet();
+              return;
+            } catch (_) {}
+          }
+          toast((e && e.message) ? e.message : 'Network issue. Please refresh; duplicate charge is protected.', 'bad', 5000);
+        }
       } finally {
         state.placing = false;
         updateCalc();
@@ -1215,8 +1308,9 @@
     }
 
     function openMiniAppLink() {
+      // No external link/popup. Mini App is opened only via Telegram bot button.
       try { haptic('light'); } catch (e) {}
-      toast('এই অ্যাপটি Telegram বটের ভেতরেই ব্যবহার করুন। কোনো বাহ্যিক লিংক খোলা হবে না।', 'warn', 3200);
+      toast('এই মিনি অ্যাপটি Telegram বটের ভেতর থেকেই ব্যবহার করুন।', 'warn', 2200);
     }
 
     function bind() {
@@ -1292,6 +1386,18 @@
       const s = String(sec % 60).padStart(2, '0');
       return m + ':' + s;
     }
+
+    function makeRequestId(prefix) {
+      const p = (prefix || 'req').replace(/[^a-z0-9_-]/ig,'').slice(0,12) || 'req';
+      return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10);
+    }
+
+    async function apiJson(path, opts) {
+      const res = await api(path, opts);
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    }
+
     function startSessionTimer() {
       const el = $('sessionTimer');
       const box = $('sessionNotice');
