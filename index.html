@@ -542,8 +542,9 @@
     }
     .breakdown-title{
       font-size:11.5px;font-weight:800;color:#d8b4fe;margin:0 0 8px;
-      display:flex;justify-content:space-between;align-items:center;
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
     }
+    .breakdown-title > span:last-child{white-space:nowrap;flex:none;}
     .bd-row{
       display:flex;justify-content:space-between;align-items:baseline;gap:10px;
       padding:6px 0;font-size:12.5px;color:#ede9fe;
@@ -567,8 +568,7 @@
     .alert-inline.good{background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.35);color:#d1fae5;}
 
     .sheet-foot{
-      position:sticky;bottom:0;margin-top:14px;padding-top:10px;
-      background:linear-gradient(0deg,#080512 72%,transparent);
+      position:static;margin-top:14px;padding-top:4px;
     }
 
     /* ── Orders & Transactions Lists ─────────────────────────────── */
@@ -1168,6 +1168,15 @@
         <button class="btn secondary small hidden" id="sheetAddBalBtn" type="button">💳 Add Balance / Wallet</button>
       </div>
 
+      <!-- Direct Telegram / Retry Fallback (only shown if HTTP & Firebase fail) -->
+      <div class="alert-inline bad hidden" id="sheetFallbackBox">
+        <div id="sheetFallbackText" style="font-weight:700">Live bridge unavailable — use direct Bot Chat below.</div>
+        <div class="btnrow" style="margin-top:4px">
+          <button class="btn secondary small" id="sheetRetryBtn" type="button">🔄 Retry Sync</button>
+          <button class="btn small" id="sheetBotFallbackBtn" type="button">🤖 Send via Bot Chat</button>
+        </div>
+      </div>
+
       <div class="sheet-foot">
         <button class="btn" id="placeBtn" type="button">Confirm &amp; Place Order</button>
         <div class="hint" id="sheetFootHint" style="text-align:center">Strict limit &amp; balance checks run before submission.</div>
@@ -1273,7 +1282,7 @@
       measurementId: "G-GH9BP9GB3R"
     };
 
-    const FB = { ok: false, app: null, auth: null, db: null, analytics: null, user: null, error: null, readyPromise: null };
+    const FB = { ok: false, authOk: false, authError: '', lastError: '', app: null, auth: null, db: null, analytics: null, user: null, error: null, readyPromise: null };
     window.MRBFirebase = {
       config: firebaseConfig,
       fb: FB,
@@ -1298,17 +1307,24 @@
           console.warn('Firebase analytics not available:', e?.message || e);
         }
 
-        onAuthStateChanged(FB.auth, (u) => { FB.user = u || null; });
+        onAuthStateChanged(FB.auth, (u) => {
+          FB.user = u || null;
+          if (u) FB.authOk = true;
+        });
         try {
-          await signInAnonymously(FB.auth);
+          const cred = await signInAnonymously(FB.auth);
+          FB.user = (cred && cred.user) || FB.auth.currentUser || null;
+          FB.authOk = !!FB.user;
         } catch (e) {
-          console.warn('Firebase anonymous auth notice:', e?.message || e);
+          FB.authError = String(e?.code || e?.message || e || 'auth_failed');
+          console.warn('Firebase anonymous auth notice:', FB.authError);
         }
 
         FB.ok = true;
       } catch (e) {
         FB.error = e;
-        console.warn('Firebase init failed:', e?.message || e);
+        FB.lastError = String(e?.code || e?.message || e);
+        console.warn('Firebase init failed:', FB.lastError);
       }
       return FB.ok;
     }
@@ -1427,7 +1443,19 @@
       } catch (e) {
         clearTimeout(timer);
         try { unsub(); } catch (_) {}
-        return { ok: false, error: 'firebase_write_error', message: String(e?.message || e) };
+        const code = String(e?.code || '');
+        const msg = String(e?.message || e || '');
+        FB.lastError = code || msg;
+        if (code.includes('permission-denied') || msg.toLowerCase().includes('insufficient permissions')) {
+          const authNote = FB.authError ? (' (Auth: ' + FB.authError + ')') : '';
+          return {
+            ok: false,
+            error: 'firebase_write_error',
+            code: 'permission-denied',
+            message: 'Firebase permission denied' + authNote + '. Enable Anonymous Auth & publish Firestore rules for miniapp_commands.'
+          };
+        }
+        return { ok: false, error: 'firebase_write_error', code: code, message: msg || 'Firebase write failed.' };
       }
     }
 
@@ -1465,6 +1493,7 @@
     const uid = (qs.get('uid') || tgUserId || '').trim();
     const token = (qs.get('token') || '').trim();
     const snapParam = (qs.get('snap') || '').trim();
+    const isReplyKeyboard = qs.get('rk') === '1';
     const initData = (tg && tg.initData) ? String(tg.initData) : '';
 
     const API_BASE_KEY = 'mrboost_api_base_v1';
@@ -1540,7 +1569,13 @@
     const num = (n) => { const v = Number(n); return Number.isFinite(v) ? v : 0; };
     const fmtUsd = (n) => {
       n = num(n);
-      if (n > 0 && n < 0.01) return '$' + n.toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      const abs = Math.abs(n);
+      if (abs > 0 && abs < 1) {
+        const s = n.toFixed(6).replace(/0+$/, '');
+        const dec = s.includes('.') ? s.split('.')[1].length : 0;
+        if (dec < 2) return '$' + n.toFixed(2);
+        return '$' + s;
+      }
       return '$' + n.toFixed(2);
     };
     const fmtBdt = (n) => '৳' + num(n).toFixed(2);
@@ -1592,6 +1627,7 @@
       rate: 127,
       panelRate: 127,
       bkash: '01788678736',
+      botUsername: '',
       cooldownLeft: 0,
       activeTab: 'shop',
       placing: false,
@@ -1599,7 +1635,8 @@
       depBusy: false,
       loaded: false,
       lastSyncTs: 0,
-      syncSource: 'Syncing'
+      syncSource: 'Syncing',
+      pendingOrderReq: null
     };
 
     const NOTIF_STORAGE_KEY = 'mrboost_notifs_v2';
@@ -2155,6 +2192,7 @@
       const svc = state.services.find(s => num(s.id) === num(sid));
       if (!svc) return;
       state.selected = svc;
+      if (typeof hideSheetFallback === 'function') hideSheetFallback();
       $('sheetIcon').textContent = svc.emoji || '🎯';
       $('sheetIcon').style.setProperty('--a', accentFor(svc));
       $('sheetName').textContent = svc.name || ('Service ' + svc.id);
@@ -2193,6 +2231,7 @@
       state.rate = num(cfg.usd_to_bdt) || 127;
       state.panelRate = num(cfg.panel_usd_to_bdt) || state.rate;
       state.bkash = cfg.bkash || '01788678736';
+      if (cfg.bot_username) state.botUsername = String(cfg.bot_username).replace(/^@/, '').trim();
       state.cooldownLeft = num(d.user && d.user.cooldown_remaining);
       if (sourceLabel) state.syncSource = sourceLabel;
       if (d.ts) state.lastSyncTs = Math.max(state.lastSyncTs, num(d.ts));
@@ -2388,7 +2427,10 @@
       if (uid && (token || initData) && window.MRBFirebase && window.MRBFirebase.sendCommand) {
         const authSig = await makeAuthSig(requestId, action);
         const fbRes = await window.MRBFirebase.sendCommand(uid, action, bodyPayload, requestId, authSig, initData, 24000);
-        if (fbRes && fbRes.error !== 'firebase_unavailable' && fbRes.error !== 'firebase_write_error') {
+        if (fbRes && fbRes.error === 'firebase_write_error') {
+          return { via: 'firebase_err', httpOk: false, data: fbRes };
+        }
+        if (fbRes && fbRes.error !== 'firebase_unavailable') {
           return { via: 'firebase', httpOk: !!fbRes.ok, data: fbRes };
         }
       }
@@ -2578,6 +2620,69 @@
     }
     function closeReceiptModal() { $('receiptModal').classList.remove('open'); }
 
+    function buildCompactOrderStartParam(sid, qty, link) {
+      const s = String(link || '').trim();
+      let encoded = '';
+      let m = s.match(/^https?:\/\/vt\.tiktok\.com\/([A-Za-z0-9_-]+)\/?(?:\?.*)?$/i);
+      if (m) encoded = 'v_' + m[1];
+      if (!encoded) {
+        m = s.match(/^https?:\/\/vm\.tiktok\.com\/([A-Za-z0-9_-]+)\/?(?:\?.*)?$/i);
+        if (m) encoded = 'm_' + m[1];
+      }
+      if (!encoded) {
+        m = s.match(/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([A-Za-z0-9._]+)\/video\/(\d+)/i);
+        if (m) encoded = 'u_' + m[1] + '_' + m[2];
+      }
+      if (!encoded) {
+        m = s.match(/^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@([A-Za-z0-9._]+)\/?(?:\?.*)?$/i);
+        if (m) encoded = 'p_' + m[1];
+      }
+      if (!encoded) return '';
+      const param = 'o_' + num(sid) + '_' + num(qty) + '_' + encoded;
+      return (param.length <= 64 && /^[A-Za-z0-9_.-]+$/.test(param)) ? param : '';
+    }
+
+    function hideSheetFallback() {
+      const box = $('sheetFallbackBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function showSheetFallback(reasonText, sid, link, qty, reqId) {
+      const box = $('sheetFallbackBox');
+      const txt = $('sheetFallbackText');
+      if (!box || !txt) return;
+      txt.textContent = reasonText;
+      box.dataset.sid = String(sid);
+      box.dataset.link = String(link);
+      box.dataset.qty = String(qty);
+      box.dataset.reqId = String(reqId);
+      box.classList.remove('hidden');
+    }
+
+    async function triggerBotChatFallback() {
+      const box = $('sheetFallbackBox');
+      if (!box) return;
+      const sid = box.dataset.sid || '';
+      const link = box.dataset.link || '';
+      const qty = box.dataset.qty || '';
+      const reqId = box.dataset.reqId || '';
+      const cmdText = '/quickorder ' + sid + ' ' + qty + ' ' + link + (reqId ? (' ' + reqId) : '');
+      try { await navigator.clipboard.writeText(cmdText); } catch (_) {}
+      const botUser = (state.botUsername || '').replace(/^@/, '').trim();
+      const startParam = buildCompactOrderStartParam(sid, qty, link);
+      if (botUser && startParam && tg && tg.openTelegramLink) {
+        tg.openTelegramLink('https://t.me/' + botUser + '?start=' + encodeURIComponent(startParam));
+        toast('অর্ডার বটে পাঠানো হয়েছে — টেলিগ্রাম চ্যাটে রিসিপ্ট দেখুন।', 'good', 4500);
+        return;
+      }
+      if (botUser && tg && tg.openTelegramLink) {
+        tg.openTelegramLink('https://t.me/' + botUser);
+        toast('কমান্ড কপি হয়েছে! বট চ্যাটে Paste করে Send দিন।', 'warn', 5000);
+        return;
+      }
+      toast('কমান্ড কপি হয়েছে: বট চ্যাটে গিয়ে Paste ও Send করুন।', 'warn', 5000);
+    }
+
     async function doPlaceOrder() {
       const svc = state.selected;
       if (!svc) return toast('Select a service first.', 'bad');
@@ -2585,8 +2690,17 @@
       if (!v.ok) return toast(v.msg, v.type || 'bad');
       const link = $('link').value.trim();
       const qty = v.qty;
+      hideSheetFallback();
 
-      const requestId = makeRequestId('order');
+      const sigKey = svc.id + '|' + qty + '|' + link;
+      let requestId = '';
+      if (state.pendingOrderReq && state.pendingOrderReq.key === sigKey) {
+        requestId = state.pendingOrderReq.id;
+      } else {
+        requestId = makeRequestId('order');
+        state.pendingOrderReq = { key: sigKey, id: requestId };
+      }
+
       state.placing = true;
       updateCalc();
 
@@ -2599,6 +2713,7 @@
         );
         const d = res.data || {};
         if (d.ok) {
+          state.pendingOrderReq = null;
           const rec = d.order || {};
           const oid = String(rec.api_order_id || rec.id || '').trim();
           const newBal = (d.balance_after !== undefined && d.balance_after !== null)
@@ -2631,17 +2746,25 @@
           return;
         }
 
-        if (res.via === 'http' || (res.via === 'firebase' && d.error !== 'bridge_timeout')) {
+        if (res.via === 'http' || (res.via === 'firebase' && d.error !== 'bridge_timeout' && d.error !== 'firebase_listen_error')) {
+          state.pendingOrderReq = null;
           throw new Error(d.message || d.error || 'Order failed');
         }
 
-        if (tg && tg.initData && tg.sendData) {
+        // tg.sendData ONLY works when Mini App was launched from a ReplyKeyboard (rk=1)
+        if (isReplyKeyboard && tg && tg.sendData) {
+          state.pendingOrderReq = null;
           tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
-          toast('Order sent via Telegram fallback (request_id protected).', 'warn', 5000);
+          toast('অর্ডার বটে পাঠানো হয়েছে — চ্যাটে কনফার্মেশন দেখুন।', 'good', 4500);
           closeSheet();
           return;
         }
-        throw new Error(d.message || 'Network unavailable. Duplicate charge is protected.');
+
+        const errMsg = (d.code === 'permission-denied')
+          ? 'Firebase অনুমতি ব্লক করা (permission-denied)। বট অ্যাডমিন Firestore Rules/Auth চেক করুন অথবা নিচের Bot Chat বাটন দিয়ে সরাসরি অর্ডার দিন।'
+          : (d.message || 'বট সার্ভার বা Firebase ব্রিজ থেকে সাড়া পাওয়া যায়নি। ডাবল চার্জ ছাড়াই Retry করুন অথবা Bot Chat বাটন চাপুন।');
+        showSheetFallback(errMsg, svc.id, link, qty, requestId);
+        toast(errMsg, 'bad', 5000);
       } catch (e) {
         toast((e && e.message) ? e.message : 'Order failed.', 'bad', 5000);
       } finally {
@@ -2760,15 +2883,18 @@
         if (trigger) openSheet(trigger.dataset.sid);
       });
 
-      $('qty').addEventListener('input', updateCalc);
-      $('link').addEventListener('input', updateCalc);
+      $('qty').addEventListener('input', () => { hideSheetFallback(); updateCalc(); });
+      $('link').addEventListener('input', () => { hideSheetFallback(); updateCalc(); });
       $('quickQty').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-qty]');
         if (!b) return;
+        hideSheetFallback();
         $('qty').value = b.dataset.qty;
         updateCalc();
       });
       $('placeBtn').addEventListener('click', doPlaceOrder);
+      $('sheetRetryBtn').addEventListener('click', doPlaceOrder);
+      $('sheetBotFallbackBtn').addEventListener('click', triggerBotChatFallback);
       $('sheetClose').addEventListener('click', closeSheet);
       $('sheetOverlay').addEventListener('click', (e) => { if (e.target === $('sheetOverlay')) closeSheet(); });
       $('sheetAddBalBtn').addEventListener('click', () => {
