@@ -627,7 +627,12 @@
     const qs = new URLSearchParams(location.search);
     const uid = qs.get('uid') || '';
     const token = qs.get('token') || '';
-    const apiBase = (qs.get('api') || window.MRBOOST_API_BASE || DEFAULT_API_BASE || '').replace(/\/$/, '');
+    const API_BASE_KEY = 'mrboost_api_base_v1';
+    const apiFromQs = (qs.get('api') || '').trim().replace(/\/$/, '');
+    if (apiFromQs) { try { localStorage.setItem(API_BASE_KEY, apiFromQs); } catch (e) {} }
+    let storedApi = '';
+    try { storedApi = (localStorage.getItem(API_BASE_KEY) || '').trim().replace(/\/$/, ''); } catch (e) {}
+    const apiBase = (apiFromQs || window.MRBOOST_API_BASE || storedApi || DEFAULT_API_BASE || '').replace(/\/$/, '');
 
     const api = (path, opts = {}) => {
       let url = apiBase ? (apiBase + path) : path;
@@ -779,11 +784,16 @@
       }).join('');
     }
 
+    function hasRealBalance() {
+      const me = state.me || {};
+      return me.balance !== null && me.balance !== undefined && me.balance !== '' && Number.isFinite(Number(me.balance));
+    }
     function renderHero() {
       const me = state.me || {};
-      const bal = num(me.balance);
-      $('heroBalance').textContent = fmtUsd(bal);
-      $('heroBalanceBdt').textContent = fmtBdt(bal * state.rate);
+      const has = hasRealBalance();
+      const bal = has ? num(me.balance) : 0;
+      $('heroBalance').textContent = has ? fmtUsd(bal) : '—';
+      $('heroBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Open from bot for live balance';
       $('heroRate').textContent = state.rate;
       const chip = $('heroVip');
       chip.textContent = me.vip ? '💎 VIP ACTIVE' : 'VIP LOCKED';
@@ -795,9 +805,10 @@
 
     function renderWallet() {
       const me = state.me || {};
-      const bal = num(me.balance);
-      $('walletBalance').textContent = fmtUsd(bal);
-      $('walletBalanceBdt').textContent = fmtBdt(bal * state.rate);
+      const has = hasRealBalance();
+      const bal = has ? num(me.balance) : 0;
+      $('walletBalance').textContent = has ? fmtUsd(bal) : '—';
+      $('walletBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Open from bot for live balance';
       $('walletVip').textContent = me.vip ? 'ACTIVE' : 'LOCKED';
       $('walletVip').className = 'v ' + (me.vip ? 'green' : 'red');
       $('walletCooldown').textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) : 'Ready';
@@ -896,12 +907,19 @@
       if (!qty) {
         return { ok: false, type: 'warn', msg: 'Enter a quantity to see the total.', usd: 0, bdt: 0, qty };
       }
+      if (!hasRealBalance()) {
+        return { ok: false, type: 'warn', msg: 'Live balance not synced. Open from Telegram bot / refresh so your real balance can load.', usd: cost, bdt, qty };
+      }
       if (qty < min) { msgs.push('Minimum quantity for this app is ' + fmtInt(min) + '. Please increase quantity.'); type = 'bad'; }
       if (max > 0 && qty > max) { msgs.push('Maximum quantity for this app is ' + fmtInt(max) + '. Please reduce quantity.'); type = 'bad'; }
       if (svc.vip_only && !(state.me && state.me.vip)) { msgs.push('This is a VIP app. Contact admin for VIP approval.'); type = 'bad'; }
-      if (cost > num(state.me && state.me.balance) + 1e-9) {
-        msgs.push('Insufficient balance. Need ' + fmtUsd(cost) + ' (' + fmtBdt(bdt) + ').');
+      const balKnown = hasRealBalance();
+      if (balKnown && cost > num(state.me && state.me.balance) + 1e-9) {
+        msgs.push('Insufficient balance. Need ' + fmtUsd(cost) + ' (' + fmtBdt(bdt) + '). Your balance: ' + fmtUsd(num(state.me.balance)) + '.');
         type = 'bad';
+      } else if (!balKnown) {
+        msgs.push('Live balance not loaded yet. Open from Telegram bot / refresh to sync real balance before ordering.');
+        if (type !== 'bad') type = 'warn';
       }
       if (state.cooldownLeft > 0) {
         msgs.push('Cooldown active: ' + cooldownText(state.cooldownLeft) + ' remaining.');
@@ -997,37 +1015,73 @@
       updateCalc();
     }
 
-    async function loadBootstrap(manualOrSilent) {
-      const silent = manualOrSilent === true;
-      const btn = $('refreshBtn');
-      btn.classList.add('spin');
+    const STORAGE_KEY = 'mrboost_miniapp_cache_v1';
+    function saveCache(d) {
       try {
+        const payload = { ts: Date.now(), uid: String(uid || ''), data: d };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p || !p.data) return null;
+        // Only reuse cache for same user (or when uid unknown)
+        if (uid && p.uid && String(p.uid) !== String(uid)) return null;
+        return p.data;
+      } catch (e) { return null; }
+    }
+    function applyCachedOrEmpty(reason) {
+      const cached = loadCache();
+      if (cached && cached.ok) {
+        state.loaded = true;
+        applyBootstrap(cached);
+        setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Syncing');
+        toast(reason || 'Live sync reconnecting… showing last real data.', 'warn', 3200);
+        return true;
+      }
+      // No fake $0 preview. Show clear connect state.
+      state.me = state.me && state.me.id ? state.me : { balance: null, vip: false, cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'offline', mode_label: 'Offline' };
+      state.services = (state.services && state.services.length) ? state.services : FALLBACK_SERVICES;
+      state.orders = state.orders || [];
+      if (!state.selected && state.services.length) state.selected = state.services.find(s => !s.vip_only) || state.services[0];
+      setMode('offline', 'Offline');
+      renderHero();
+      renderServices();
+      renderWallet();
+      renderOrders();
+      updateCalc();
+      toast(reason || 'Live data unavailable. Open from the Telegram bot for real-time sync.', 'warn', 4200);
+      return false;
+    }
+
+    async function loadBootstrap(manualOrSilent) {
+      const manual = manualOrSilent === true;
+      const silent = manualOrSilent === 'silent';
+      const btn = $('refreshBtn');
+      if (btn) btn.classList.add('spin');
+      try {
+        if (!uid || !token) {
+          hideSplash();
+          applyCachedOrEmpty('Open this Mini App from the Telegram bot to load your real balance & orders.');
+          return;
+        }
         const r = await api('/api/bootstrap?uid=' + encodeURIComponent(uid));
-        const d = await r.json();
-        if (!d.ok) throw new Error(d.error || 'Bootstrap failed');
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
         state.loaded = true;
         applyBootstrap(d);
+        saveCache(d);
         hideSplash();
-        if (manual) toast('Live panel data refreshed.', 'good');
+        if (manual) toast('Live data synced (balance/orders/services).', 'good');
       } catch (e) {
         console.error(e);
-        setMode('offline', 'Offline');
-        state.rate = 127;
-        state.panelRate = 127;
-        state.bkash = '01788678736';
-        state.me = { balance: 0, vip: false, cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'online', mode_label: 'Online' };
-        state.services = FALLBACK_SERVICES;
-        state.orders = [];
-        if (!state.selected && state.services.length) state.selected = state.services[0];
-        renderHero();
-        renderServices();
-        renderWallet();
-        renderOrders();
-        updateCalc();
         hideSplash();
-        toast('Live data unavailable. Showing preview mode — open from the bot for your account.', 'warn', 4200);
+        applyCachedOrEmpty('Live sync unavailable right now. Showing last real data if available.');
       } finally {
-        btn.classList.remove('spin');
+        if (btn) btn.classList.remove('spin');
       }
     }
 
@@ -1049,17 +1103,20 @@
       state.placing = true;
       updateCalc();
 
-      if (tg && tg.initData && tg.sendData) {
+      // Prefer direct HTTP to backend so Mini App can show real deducted balance + order history immediately.
+      // If backend API is not configured (e.g. static GitHub page opened without ?api=...), fall back to Telegram bot.
+      const canHttp = !!(apiBase && uid && token);
+      if (!canHttp && tg && tg.initData && tg.sendData) {
         try {
           tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty }));
-          toast('Order sent to the bot. Check the Telegram chat for confirmation.', 'good', 4000);
+          toast('Order sent to the bot. Balance/order will sync when you reopen or after bot confirms.', 'good', 4500);
           state.placing = false;
           updateCalc();
           closeSheet();
           setTimeout(() => { try { if (tg.close) tg.close(); } catch (e) {} }, 650);
           return;
         } catch (e) {
-          /* fall through to HTTP */
+          /* fall through */
         }
       }
 
@@ -1077,16 +1134,23 @@
         }
         const rec = d.order || {};
         const oid = String(rec.api_order_id || rec.api_orderId || rec.id || '').trim();
+        // Immediate local balance update (real-time), then full sync.
+        if (d.balance !== undefined && d.balance !== null && state.me) {
+          state.me.balance = num(d.balance);
+          state.cooldownLeft = num((state.me.cooldown_minutes_default || 10) * 60);
+          renderHero(); renderWallet(); updateCalc();
+        }
         if (oid) {
           const idInput = $('orderId');
           if (idInput) idInput.value = oid;
           const msgEl = $('orderCheckMsg');
-          if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span>';
-          toast('✅ Order placed successfully! Order ID: ' + oid, 'good', 8000);
+          if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span> · Remaining balance syncing...';
+          toast('✅ Order placed! Charged amount deducted. Order ID: ' + oid, 'good', 7000);
         } else {
-          toast('Order placed, but the panel did not return an Order ID. Contact admin with this time.', 'warn', 7000);
+          toast('Order placed. Balance deducted and syncing...', 'good', 5000);
         }
-        await loadBootstrap(false);
+        await loadBootstrap('silent');
+        if (oid) checkOrder(oid, true).catch(() => {});
       } catch (e) {
         toast(e.message || 'Order failed.', 'bad');
       } finally {
@@ -1108,12 +1172,16 @@
         if (!d.ok) throw new Error(d.error === 'order_not_found' ? 'Order not found for this account.' : (d.error || 'Check failed'));
         const o = d.order || {};
         const refunded = String(o.refunded || '').toLowerCase() === 'yes';
+        if (d.balance !== undefined && d.balance !== null && state.me) {
+          state.me.balance = num(d.balance);
+          renderHero(); renderWallet(); updateCalc();
+        }
         box.className = 'notice good';
         box.innerHTML = '<b>#' + esc(o.id) + '</b> · ' + esc(o.service_name || o.service_id || 'Service') + '<br>'
           + 'Status: <b>' + esc(o.status || 'Unknown') + '</b><br>'
           + 'Qty: ' + fmtInt(o.quantity) + ' · ' + fmtUsd(orderUsd(o)) + ' (' + fmtBdt(orderBdt(o)) + ')<br>'
           + 'API Order: <span class="mono">' + esc(o.api_order_id || '—') + '</span>'
-          + (refunded ? '<br><span class="green">Refunded</span>' : '');
+          + (refunded ? '<br><span class="green">Refunded (balance updated)</span>' : '');
       } catch (e) {
         box.className = 'notice bad';
         box.textContent = e.message || 'Check failed.';
@@ -1232,8 +1300,8 @@
         if (sessionLeft <= 60 && box) { box.classList.remove('warn'); box.classList.add('bad'); }
         if (sessionLeft <= 0) {
           if (el) el.textContent = '00:00';
-          toast('⏰ 5:00 session ended — auto re-syncing balance/orders...', 'warn', 5000);
-          loadBootstrap(true).catch(() => {});
+          toast('⏰ 5:00 session ended — auto re-syncing balance/orders...', 'warn', 4000);
+          loadBootstrap('silent').catch(() => {});
           const oid = (($('orderId') || {}).value || '').trim();
           if (oid) checkOrder(oid, true).catch(() => {});
           sessionLeft = SESSION_SECONDS;
@@ -1251,12 +1319,9 @@
       // Poll shared backend state so bot-side changes (data/users.json/orders.json) appear in Mini App.
       liveSyncId = setInterval(async () => {
         try {
-          await loadBootstrap(true);
-          const activeFilter = document.querySelector('.flt.active')?.dataset?.filter;
-          if (activeFilter === 'orders') {
-            const oid = (($('orderId') || {}).value || '').trim();
-            if (oid) await checkOrder(oid, true);
-          }
+          await loadBootstrap('silent');
+          const oid = (($('orderId') || {}).value || '').trim();
+          if (oid && state.activeTab === 'orders') await checkOrder(oid, true);
         } catch (e) { /* silent */ }
       }, 15000);
     }
