@@ -3,659 +3,1260 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>MR BOOST VIP • Premium Panel</title>
-  <meta name="theme-color" content="#05070f" />
+  <title>MR BOOST VIP • Cyber-VIP Growth Dashboard</title>
+  <meta name="theme-color" content="#07050f" />
   <meta name="color-scheme" content="dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     :root{
-      --bg:#05070f; --bg2:#090d19; --panel:#0d1324; --panel2:#111a30;
-      --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.12);
-      --text:#eef4ff; --muted:#93a4c6; --muted2:#6f80a3;
-      --gold:#f4c56a; --gold2:#ffe3a0; --green:#34d399; --red:#fb7185; --bad:#fb7185;
-      --blue:#5aa2ff; --violet:#a78bfa; --cyan:#22d3ee; --rose:#fb7185;
-      --shadow:0 18px 46px rgba(0,0,0,.5); --r:20px;
-      --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+      --bg:#07050f;
+      --bg2:#120924;
+      --panel:rgba(20,12,40,.82);
+      --panel-solid:#120924;
+      --panel-elev:rgba(28,17,56,.90);
+      --line:rgba(168,85,247,.22);
+      --line-soft:rgba(255,255,255,.09);
+      --line-cyan:rgba(34,211,238,.28);
+      --text:#f5f3ff;
+      --muted:#b4a9d6;
+      --muted2:#7e72a4;
+      --purple:#8b5cf6;
+      --violet:#a855f7;
+      --magenta:#ec4899;
+      --cyan:#22d3ee;
+      --gold:#fbbf24;
+      --gold2:#fde68a;
+      --green:#34d399;
+      --red:#fb7185;
+      --amber:#fbbf24;
+      --shadow:0 18px 48px rgba(4,2,14,.62);
+      --glow:0 0 28px rgba(168,85,247,.22);
+      --r:20px;
+      --safe-top:env(safe-area-inset-top,0px);
+      --safe-bottom:env(safe-area-inset-bottom,0px);
+      --font-display:'Outfit',system-ui,-apple-system,sans-serif;
+      --font-body:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+      --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     }
-    *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
     html,body{margin:0;padding:0;min-height:100%;}
     body{
       background:
-        radial-gradient(900px 420px at 8% -8%, rgba(90,162,255,.20), transparent 60%),
-        radial-gradient(760px 380px at 104% -4%, rgba(244,197,106,.14), transparent 58%),
-        radial-gradient(700px 500px at 50% 108%, rgba(167,139,250,.10), transparent 60%),
-        linear-gradient(180deg,var(--bg),#04060d 68%);
+        radial-gradient(760px 420px at 6% -6%, rgba(168,85,247,.24), transparent 60%),
+        radial-gradient(640px 360px at 96% -4%, rgba(34,211,238,.18), transparent 58%),
+        radial-gradient(720px 480px at 50% 108%, rgba(236,72,153,.14), transparent 62%),
+        linear-gradient(180deg, var(--bg) 0%, #0b0618 48%, #07050f 100%);
       color:var(--text);
-      font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-family:var(--font-body);
+      font-size:14px;
+      line-height:1.5;
+      letter-spacing:.005em;
       overscroll-behavior-y:contain;
+      font-variant-numeric:tabular-nums;
     }
-    button{font-family:inherit;}
-    .app{max-width:560px;margin:0 auto;padding:0 14px calc(96px + var(--safe-bottom));}
-    @media (min-width:640px){ .app{max-width:760px;} }
 
-    /* ── Top bar ─────────────────────────────────────────────── */
+    button,input,textarea{font-family:inherit;}
+    .num,.mono{font-variant-numeric:tabular-nums;}
+    .mono{font-family:var(--font-mono);}
+    .hidden{display:none !important;}
+
+    .app{
+      max-width:600px;
+      margin:0 auto;
+      padding:0 14px calc(92px + var(--safe-bottom));
+    }
+    @media (min-width:768px){
+      .app{max-width:1040px;padding:0 24px calc(104px + var(--safe-bottom));}
+    }
+
+    /* ── Sticky Top Header (compact for <=15% mobile sticky cap) ── */
     .topbar{
-      position:sticky;top:0;z-index:30;
-      display:flex;align-items:center;gap:10px;
-      padding:calc(10px + var(--safe-top)) 14px 12px;
-      margin:0 -14px 6px;
-      background:linear-gradient(180deg,rgba(5,7,15,.94),rgba(5,7,15,.72) 70%,transparent);
+      position:sticky;top:0;z-index:35;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:calc(8px + var(--safe-top)) 14px 10px;
+      margin:0 -14px 10px;
+      background:rgba(7,5,15,.88);
+      border-bottom:1px solid rgba(168,85,247,.16);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    }
+    @media (min-width:768px){
+      .topbar{margin:0 -24px 14px;padding:calc(10px + var(--safe-top)) 24px 12px;}
+    }
+
+    .top-icon-btn{
+      position:relative;flex:none;
+      min-width:42px;min-height:42px;
+      border-radius:12px;border:1px solid var(--line);
+      background:rgba(255,255,255,.04);color:var(--text);
+      display:grid;place-items:center;cursor:pointer;
+      transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .16s,background .16s;
+    }
+    .top-icon-btn:hover{border-color:rgba(34,211,238,.42);background:rgba(168,85,247,.14);}
+    .top-icon-btn:active{transform:scale(.94);}
+    .top-icon-btn:focus-visible,.btn:focus-visible,.chip:focus-visible,.mini-act:focus-visible,.svc-cta:focus-visible,.nav button:focus-visible{
+      outline:2px solid var(--cyan);outline-offset:2px;
+    }
+
+    .notif-badge{
+      position:absolute;top:5px;right:5px;min-width:16px;height:16px;padding:0 4px;
+      border-radius:999px;background:linear-gradient(135deg,var(--magenta),var(--violet));
+      color:#fff;font-size:9.5px;font-weight:800;display:grid;place-items:center;
+      box-shadow:0 0 10px rgba(236,72,153,.55);
+    }
+
+    .brand-lockup{
+      display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;
+    }
+    .brand-title{
+      margin:0;
+      font-family:var(--font-display);
+      font-size:18px;font-weight:900;font-style:italic;letter-spacing:.4px;line-height:1.1;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      background:linear-gradient(90deg,#f5f3ff 0%,#d8b4fe 45%,#22d3ee 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+
+    /* ── Shared Surfaces & Section Headers ───────────────────────── */
+    .card{
+      background:linear-gradient(165deg,rgba(28,17,56,.82),rgba(13,8,28,.90));
+      border:1px solid var(--line);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
       backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     }
-    .logo{
-      width:40px;height:40px;border-radius:13px;flex:none;
-      display:grid;place-items:center;font-size:20px;
-      background:linear-gradient(135deg,#1a2440,#0c1222);
-      border:1px solid rgba(244,197,106,.4);
-      box-shadow:0 8px 22px rgba(244,197,106,.14), inset 0 1px 0 rgba(255,255,255,.08);
+    .card-pad{padding:16px;}
+    .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 2px 12px;}
+    .sec-head h2{
+      margin:0;font-family:var(--font-display);font-size:17px;font-weight:800;
+      letter-spacing:.15px;color:#fff;text-wrap:balance;
     }
-    .brand{min-width:0;flex:1;}
-    .brand h1{margin:0;font-size:16px;font-weight:900;letter-spacing:.3px;line-height:1.1;}
-    .brand p{margin:2px 0 0;font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .mode-pill{
-      flex:none;font-size:10.5px;font-weight:700;padding:7px 11px;border-radius:999px;
-      border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);
-      white-space:nowrap;display:flex;align-items:center;gap:6px;
+    .sec-head p{margin:3px 0 0;font-size:12px;color:var(--muted);}
+    .sec-count{
+      font-size:11px;font-weight:700;color:var(--cyan);white-space:nowrap;
+      font-family:var(--font-mono);
     }
-    .mode-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted2);}
-    .mode-pill.good{color:#b9f7dd;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.1);}
-    .mode-pill.good::before{background:var(--green);box-shadow:0 0 8px var(--green);}
-    .mode-pill.warn{color:#ffe6a8;border-color:rgba(244,197,106,.3);background:rgba(244,197,106,.1);}
-    .mode-pill.warn::before{background:var(--gold);box-shadow:0 0 8px var(--gold);}
-    .icon-btn{
-      flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--line2);
-      background:rgba(255,255,255,.04);color:var(--text);font-size:16px;display:grid;place-items:center;cursor:pointer;
-      transition:transform .15s ease,background .15s ease;
+
+    .gold{color:var(--gold2);}
+    .green{color:#6ee7b7;}
+    .red{color:#fda4af;}
+    .cyan{color:#67e8f9;}
+    .muted{color:var(--muted);}
+    .small{font-size:11.5px;}
+
+    /* ── Hero Brand Banner + Available Balance Grid ──────────────── */
+    .hero-grid{
+      display:grid;grid-template-columns:1fr;gap:12px;margin-top:4px;
     }
-    .icon-btn:active{transform:scale(.93);background:rgba(255,255,255,.1);}
-    .icon-btn.spin{animation:spin 0.9s linear infinite;}
+    @media (min-width:768px){
+      .hero-grid{grid-template-columns:1.05fr 1.25fr;align-items:stretch;}
+    }
+
+    .brand-hero{
+      position:relative;overflow:hidden;padding:16px;
+      background:
+        radial-gradient(circle at 88% 18%, rgba(34,211,238,.18), transparent 46%),
+        radial-gradient(circle at 12% 90%, rgba(236,72,153,.16), transparent 52%),
+        linear-gradient(150deg,rgba(32,18,64,.92),rgba(13,8,28,.95));
+      border:1px solid rgba(168,85,247,.34);
+      display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+    }
+    .brand-hero-top{display:flex;align-items:center;gap:13px;position:relative;z-index:1;}
+    .emblem-3d{
+      width:56px;height:56px;border-radius:16px;flex:none;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(34,211,238,.18));
+      border:1px solid rgba(34,211,238,.45);
+      box-shadow:0 10px 26px rgba(139,92,246,.32),inset 0 1px 0 rgba(255,255,255,.22);
+    }
+    .brand-hero-meta{min-width:0;flex:1;}
+    .verified-row{
+      display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#a5f3fc;
+    }
+    .brand-hero-title{
+      margin:3px 0 0;font-family:var(--font-display);font-size:19px;font-weight:900;
+      line-height:1.15;color:#fff;text-wrap:balance;
+    }
+    .brand-hero-sub{
+      margin:3px 0 0;font-size:12px;color:var(--muted);
+    }
+    .brand-hero-foot{
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      padding-top:10px;border-top:1px solid rgba(255,255,255,.08);
+      position:relative;z-index:1;
+    }
+    .sync-status{
+      display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;
+      padding:6px 11px;border-radius:999px;
+      border:1px solid rgba(52,211,153,.32);background:rgba(52,211,153,.10);color:#a7f3d0;
+    }
+    .sync-status.warn{
+      border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.10);color:#fde68a;
+    }
+    .sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;}
+    .hero-crown-tag{
+      display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--gold2);
+    }
+
+    /* ── Balance & Quick-Action Hero Card ────────────────────────── */
+    .balance-hero{
+      position:relative;overflow:hidden;padding:18px;
+      background:
+        radial-gradient(circle at 92% 16%, rgba(34,211,238,.16), transparent 45%),
+        radial-gradient(circle at 18% 0%, rgba(168,85,247,.22), transparent 55%),
+        linear-gradient(155deg,rgba(26,15,52,.94),rgba(11,7,24,.96));
+      border:1px solid rgba(34,211,238,.28);
+      display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+    }
+    .bal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+    .bal-label{
+      font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    }
+    .bal-usd{
+      margin:4px 0 0;font-family:var(--font-display);font-size:34px;font-weight:900;
+      line-height:1.02;letter-spacing:-.02em;color:#fff;
+    }
+    .bal-bdt{
+      margin:6px 0 0;font-size:13px;font-weight:700;color:var(--cyan);
+    }
+    .spark-wrap{
+      display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;
+    }
+    .vip-tier-badge{
+      display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;
+      font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;
+      border:1px solid rgba(236,72,153,.35);background:rgba(236,72,153,.12);color:#fbcfe8;
+      transition:transform .15s,border-color .15s;
+    }
+    .vip-tier-badge.on{
+      border-color:rgba(251,191,36,.48);
+      background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(168,85,247,.16));
+      color:var(--gold2);box-shadow:0 0 18px rgba(251,191,36,.18);
+    }
+    .vip-tier-badge:active{transform:scale(.96);}
+
+    .vip-progress-wrap{
+      display:flex;flex-direction:column;gap:5px;
+    }
+    .vip-progress-row{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      font-size:11px;color:var(--muted);
+    }
+    .vip-bar{
+      height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;
+    }
+    .vip-bar i{
+      display:block;height:100%;border-radius:999px;
+      background:linear-gradient(90deg,var(--purple),var(--magenta),var(--cyan));
+      transition:width .35s cubic-bezier(.16,1,.3,1);
+    }
+
+    .action-pills{
+      display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    }
+    .mini-act{
+      display:inline-flex;align-items:center;gap:6px;min-height:40px;
+      padding:8px 13px;border-radius:12px;border:1px solid var(--line);
+      background:rgba(255,255,255,.045);color:var(--text);
+      font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+      transition:transform .14s,border-color .16s,background .16s;
+    }
+    .mini-act:hover{border-color:rgba(34,211,238,.45);background:rgba(139,92,246,.16);}
+    .mini-act:active{transform:scale(.96);}
+    .mini-act.glow{
+      border-color:rgba(34,211,238,.48);
+      background:linear-gradient(135deg,rgba(139,92,246,.34),rgba(6,182,212,.22));
+      color:#fff;box-shadow:0 6px 20px rgba(6,182,212,.18);
+    }
+    .mini-act.hot{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.12);color:#fecdd3;}
+    .mini-act.ok{border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.11);color:#a7f3d0;}
+    .spin-svg{transition:transform .4s ease;}
+    .spinning .spin-svg{animation:spin .85s linear infinite;}
     @keyframes spin{to{transform:rotate(360deg)}}
 
-    /* ── Shared ─────────────────────────────────────────────── */
-    .card{
-      background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
-      border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+    /* ── Search & Filter Bar ─────────────────────────────────────── */
+    .search-wrap{
+      position:relative;display:flex;align-items:center;gap:8px;margin:12px 0 10px;
     }
-    .card-pad{padding:16px;}
-    .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:22px 4px 12px;}
-    .sec-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.2px;}
-    .sec-head p{margin:3px 0 0;font-size:11px;color:var(--muted);}
-    .count{font-size:10.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap;}
-    .gold{color:var(--gold2);} .green{color:#8ef0c8;} .red{color:#fda4af;} .muted{color:var(--muted);} .small{font-size:11px;} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
-    .divider{height:1px;background:var(--line);margin:14px 0;}
-    .pill{
-      display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
-      border:1px solid var(--line2);background:rgba(255,255,255,.04);font-size:11px;font-weight:700;color:var(--text);
+    .search-box{position:relative;flex:1;min-width:0;}
+    .search-ic{
+      position:absolute;left:14px;top:50%;transform:translateY(-50%);
+      color:var(--cyan);pointer-events:none;display:grid;place-items:center;
     }
-    .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);}
-
-    /* ── Hero / balance ─────────────────────────────────────── */
-    .hero{position:relative;overflow:hidden;padding:18px;margin-top:6px;}
-    .hero::after{content:"";position:absolute;inset:-40% -20% auto;height:160px;background:radial-gradient(closest-side,rgba(244,197,106,.18),transparent);pointer-events:none;}
-    .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1;}
-    .hero-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;}
-    .hero-bal{font-size:32px;font-weight:900;letter-spacing:-.5px;margin:4px 0 0;line-height:1;}
-    .hero-bdt{font-size:12.5px;color:var(--gold2);font-weight:700;margin-top:7px;}
-    .vip-chip{
-      font-size:10.5px;font-weight:800;padding:8px 11px;border-radius:12px;white-space:nowrap;
-      border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--muted);
-    }
-    .vip-chip.on{border-color:rgba(244,197,106,.4);background:linear-gradient(135deg,rgba(244,197,106,.2),rgba(244,197,106,.06));color:var(--gold2);box-shadow:0 6px 18px rgba(244,197,106,.12);}
-    .hero-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1;}
-    .mini-pill{
-      display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--muted);
-      border:1px solid var(--line);background:rgba(255,255,255,.03);padding:7px 10px;border-radius:10px;
-    }
-    .mini-pill b{color:var(--text);font-weight:800;}
-    .mini-pill.hot{border-color:rgba(251,113,133,.28);background:rgba(251,113,133,.08);color:#ffd0d8;}
-    .mini-pill.ok{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.08);color:#d0ffe9;}
-    .mini-pill.action{cursor:pointer;transition:transform .12s,border-color .15s,background .15s;}
-    .mini-pill.action:hover{border-color:rgba(244,197,106,.35);background:rgba(244,197,106,.08);}
-    .mini-pill.action:active{transform:scale(.96);}
-
-    /* ── Search + chips ─────────────────────────────────────── */
-    .search-wrap{position:relative;margin:14px 0 10px;}
-    .search-wrap .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7;}
     .search{
-      width:100%;padding:13px 14px 13px 40px;border-radius:14px;border:1px solid var(--line2);
-      background:rgba(10,15,28,.85);color:var(--text);font-size:13.5px;outline:none;
-      transition:border-color .15s,box-shadow .15s;
+      width:100%;min-height:46px;padding:11px 40px 11px 42px;border-radius:14px;
+      border:1px solid var(--line);background:rgba(15,9,30,.92);color:var(--text);
+      font-size:13.5px;outline:none;transition:border-color .16s,box-shadow .16s;
     }
     .search::placeholder{color:var(--muted2);}
-    .search:focus{border-color:rgba(90,162,255,.5);box-shadow:0 0 0 3px rgba(90,162,255,.12);}
-    .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .search:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14);}
+    .search-clear{
+      position:absolute;right:8px;top:50%;transform:translateY(-50%);
+      width:32px;height:32px;border-radius:9px;border:0;
+      background:rgba(255,255,255,.08);color:var(--muted);cursor:pointer;
+      display:grid;place-items:center;font-size:13px;
+    }
+    .search-clear:hover{color:#fff;background:rgba(236,72,153,.24);}
+    .search-go{
+      flex:none;min-height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(168,85,247,.42);
+      background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(34,211,238,.20));
+      color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+      transition:transform .14s,box-shadow .16s;
+    }
+    .search-go:active{transform:scale(.96);}
+
+    .chips{
+      display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    }
     .chips::-webkit-scrollbar{display:none;}
     .chip{
-      flex:none;padding:8px 13px;border-radius:999px;border:1px solid var(--line);
-      background:rgba(255,255,255,.03);color:var(--muted);font-size:11.5px;font-weight:700;cursor:pointer;
-      transition:all .15s ease;white-space:nowrap;
+      flex:none;min-height:40px;padding:8px 15px;border-radius:999px;
+      border:1px solid var(--line);background:rgba(255,255,255,.035);
+      color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;
+      transition:all .16s cubic-bezier(.16,1,.3,1);
     }
-    .chip:active{transform:scale(.96);}
-    .chip.active{background:linear-gradient(135deg,rgba(244,197,106,.2),rgba(244,197,106,.06));border-color:rgba(244,197,106,.4);color:var(--gold2);}
+    .chip:hover{color:#fff;border-color:rgba(168,85,247,.45);}
+    .chip.active{
+      background:linear-gradient(135deg,rgba(139,92,246,.42),rgba(6,182,212,.28));
+      border-color:rgba(34,211,238,.55);color:#fff;
+      box-shadow:0 0 18px rgba(139,92,246,.28);
+    }
 
-    /* ── App grid ───────────────────────────────────────────── */
-    .app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}
-    @media (min-width:640px){ .app-grid{grid-template-columns:repeat(3,minmax(0,1fr));} }
-    .app-tile{
-      position:relative;text-align:left;cursor:pointer;overflow:hidden;
-      padding:13px 13px 12px;border-radius:18px;
+    /* ── 2-Column Mobile-First Service Cards Grid ────────────────── */
+    .app-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
+    }
+    @media (min-width:768px){
+      .app-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+    }
+
+    .svc-card{
+      position:relative;overflow:hidden;
+      padding:13px;border-radius:18px;
       border:1px solid var(--line);
-      background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 55%,rgba(0,0,0,.15));
-      color:var(--text);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
-      display:flex;flex-direction:column;gap:9px;min-height:150px;
+      background:linear-gradient(165deg,rgba(28,16,56,.82),rgba(11,7,24,.92));
+      display:flex;flex-direction:column;gap:8px;
+      cursor:pointer;
+      transition:transform .18s cubic-bezier(.16,1,.3,1),border-color .18s,box-shadow .18s;
     }
-    .app-tile:active{transform:scale(.975);}
-    .app-tile:hover{border-color:rgba(90,162,255,.28);}
-    .app-tile.locked{opacity:.92;}
-    .tile-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
-    .tile-icon{
-      width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;
-      background:radial-gradient(circle at 28% 18%, var(--a), rgba(9,13,24,.94) 74%);
-      border:1px solid var(--a);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 18px rgba(0,0,0,.28);
+    .svc-card:hover{
+      transform:translateY(-2px);
+      border-color:rgba(34,211,238,.45);
+      box-shadow:0 12px 30px rgba(139,92,246,.22);
     }
-    .tile-badge{font-size:8.5px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:7px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:var(--muted);}
-    .tile-badge.vip{color:#ffe6a8;border-color:rgba(244,197,106,.34);background:rgba(244,197,106,.1);}
-    .tile-badge.std{color:#baf7db;border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.09);}
-    .tile-name{font-size:12.5px;font-weight:800;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px;}
-    .tile-sub{font-size:10px;color:var(--muted2);font-weight:600;}
-    .tile-foot{display:flex;align-items:baseline;gap:4px;margin-top:auto;}
-    .tile-foot b{font-size:13px;font-weight:900;color:var(--text);}
-    .tile-foot span{font-size:9.5px;color:var(--muted2);font-weight:600;}
-    .tile-min{font-size:9.5px;color:var(--muted);font-weight:600;}
-    .lockline{position:absolute;inset:auto 0 0;padding:5px 10px;font-size:9px;font-weight:800;letter-spacing:.04em;text-align:center;color:#ffd3da;background:linear-gradient(0deg,rgba(251,113,133,.16),transparent);border-top:1px solid rgba(251,113,133,.18);}
-    .empty-box{padding:34px 18px;text-align:center;border:1px dashed var(--line2);border-radius:18px;color:var(--muted);font-size:12.5px;line-height:1.6;}
+    .svc-card.locked{border-color:rgba(236,72,153,.26);}
 
-    /* ── Tabs ───────────────────────────────────────────────── */
-    .tabview{display:none;animation:fadeUp .28s ease both;}
+    .svc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+    .svc-icon{
+      width:44px;height:44px;border-radius:13px;flex:none;
+      display:grid;place-items:center;font-size:21px;
+      background:radial-gradient(circle at 26% 20%, var(--a), rgba(14,9,28,.95) 75%);
+      border:1px solid var(--a);
+      box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.16);
+    }
+    .svc-tag{
+      font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:7px;
+      border:1px solid var(--line-soft);background:rgba(255,255,255,.06);color:var(--muted);
+      white-space:nowrap;
+    }
+    .svc-tag.std{color:#a7f3d0;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.11);}
+    .svc-tag.vip{color:var(--gold2);border-color:rgba(251,191,36,.42);background:rgba(251,191,36,.12);}
+    .svc-tag.fast{color:#a5f3fc;border-color:rgba(34,211,238,.42);background:rgba(34,211,238,.12);}
+
+    .svc-name{
+      margin:0;font-family:var(--font-display);font-size:13.5px;font-weight:800;line-height:1.25;
+      color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      min-height:34px;
+    }
+    .svc-meta{
+      font-size:11px;color:var(--muted);font-weight:600;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .svc-price-row{
+      display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;
+      margin-top:2px;
+    }
+    .svc-price{
+      font-family:var(--font-display);font-size:15px;font-weight:900;color:#fff;
+    }
+    .svc-price small{font-size:10.5px;font-weight:600;color:var(--muted);}
+    .svc-bdt{font-size:11px;font-weight:700;color:var(--cyan);}
+
+    .svc-limits{
+      display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);line-height:1.35;
+    }
+    .svc-cta{
+      margin-top:auto;width:100%;min-height:40px;padding:9px 10px;border-radius:11px;border:0;
+      background:linear-gradient(90deg,var(--purple),var(--violet),var(--cyan));
+      color:#fff;font-size:12px;font-weight:800;letter-spacing:.2px;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:6px;
+      box-shadow:0 6px 18px rgba(139,92,246,.28);
+      transition:transform .14s,opacity .16s;
+    }
+    .svc-card.locked .svc-cta{
+      background:linear-gradient(90deg,rgba(236,72,153,.35),rgba(139,92,246,.38));
+      border:1px solid rgba(236,72,153,.4);box-shadow:none;
+    }
+    .svc-cta:active{transform:scale(.97);}
+
+    /* ── Notices & Empty States ──────────────────────────────────── */
+    .notice{
+      padding:13px 14px;border-radius:14px;font-size:12px;line-height:1.58;
+      border:1px solid var(--line);background:rgba(255,255,255,.035);color:#ede9fe;
+    }
+    .notice.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.32);color:#fef3c7;}
+    .notice.bad{background:rgba(251,113,133,.11);border-color:rgba(251,113,133,.38);color:#ffe4e6;}
+    .notice.good{background:rgba(52,211,153,.10);border-color:rgba(52,211,153,.35);color:#d1fae5;}
+    .empty-box{
+      padding:32px 18px;text-align:center;border:1px dashed var(--line);
+      border-radius:18px;color:var(--muted);font-size:13px;line-height:1.6;
+    }
+
+    /* ── Bottom Navigation Bar ───────────────────────────────────── */
+    .tabview{display:none;animation:fadeUp .22s cubic-bezier(.16,1,.3,1) both;}
     .tabview.active{display:block;}
-    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
     .nav{
       position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:40;
-      width:100%;max-width:560px;padding:8px 12px calc(8px + var(--safe-bottom));
+      width:100%;max-width:600px;
+      padding:6px 12px calc(7px + var(--safe-bottom));
       display:grid;grid-template-columns:repeat(4,1fr);gap:6px;
-      background:linear-gradient(180deg,rgba(7,10,20,.72),rgba(7,10,20,.97) 55%);
-      border-top:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      background:rgba(10,6,22,.92);
+      border-top:1px solid rgba(168,85,247,.26);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
     }
-    @media (min-width:640px){ .nav{max-width:760px;} }
+    @media (min-width:768px){
+      .nav{max-width:680px;bottom:12px;border-radius:20px;border:1px solid rgba(168,85,247,.32);box-shadow:0 16px 40px rgba(0,0,0,.6);}
+    }
     .nav button{
-      border:0;background:transparent;color:var(--muted2);font-size:9.5px;font-weight:700;
-      display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;cursor:pointer;
-      transition:color .15s,background .15s,transform .12s;
+      position:relative;min-height:46px;border:0;background:transparent;color:var(--muted2);
+      font-size:10.5px;font-weight:700;border-radius:13px;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      transition:color .16s,background .16s,transform .12s;
     }
-    .nav button .ni{font-size:18px;line-height:1;filter:grayscale(.5);opacity:.8;transition:.15s;}
-    .nav button.active{color:var(--gold2);background:rgba(244,197,106,.08);}
-    .nav button.active .ni{filter:none;opacity:1;transform:translateY(-1px);}
+    .nav button.active{
+      color:#fff;
+      background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(34,211,238,.16));
+      box-shadow:inset 0 0 0 1px rgba(34,211,238,.32);
+    }
+    .nav button.active svg{color:var(--cyan);filter:drop-shadow(0 0 6px rgba(34,211,238,.55));}
     .nav button:active{transform:scale(.94);}
 
-    /* ── Forms / calculator / buttons ───────────────────────── */
-    .field label{display:block;font-size:11px;color:#cfe0fb;margin:0 0 6px;font-weight:700;letter-spacing:.02em;}
+    /* ── Forms & Calculator / Order Validation UI ────────────────── */
+    .field label{display:block;font-size:12px;color:#e9d5ff;margin:0 0 6px;font-weight:700;}
     .input{
-      width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line2);
-      background:rgba(8,13,25,.9);color:var(--text);font:inherit;font-size:14px;outline:none;
-      transition:border-color .15s,box-shadow .15s;
+      width:100%;min-height:46px;padding:11px 14px;border-radius:13px;
+      border:1px solid var(--line);background:rgba(9,5,20,.92);color:#fff;
+      font-size:14px;outline:none;transition:border-color .16s,box-shadow .16s;
     }
-    .input:focus{border-color:rgba(90,162,255,.5);box-shadow:0 0 0 3px rgba(90,162,255,.12);}
-    .hint{margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.5;}
-    .calc{
-      margin-top:12px;padding:14px;border-radius:15px;
-      background:linear-gradient(180deg,rgba(90,162,255,.09),rgba(244,197,106,.05));
-      border:1px solid rgba(244,197,106,.16);
-    }
-    .calc-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:12.5px;color:#dbe7fb;}
-    .calc-row .l{color:var(--muted);}
-    .calc-total{border-top:1px dashed rgba(255,255,255,.14);margin-top:6px;padding-top:11px;font-weight:900;font-size:16px;}
-    .calc-total .usd{color:var(--gold2);}
-    .calc-total .bdt{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;}
+    .input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14);}
+    .input.invalid{border-color:var(--red);box-shadow:0 0 0 3px rgba(251,113,133,.16);}
+    .hint{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.5;}
+
     .btn{
-      width:100%;padding:15px 16px;border-radius:14px;border:0;cursor:pointer;
-      background:linear-gradient(135deg,#f0c56b,#ffe3a0);color:#241a05;
-      font-size:14px;font-weight:900;letter-spacing:.2px;
-      box-shadow:0 12px 26px rgba(244,197,106,.2);transition:transform .12s,opacity .15s,box-shadow .15s;
+      width:100%;min-height:48px;padding:12px 18px;border-radius:14px;border:0;cursor:pointer;
+      background:linear-gradient(90deg,var(--purple),var(--violet),var(--cyan));
+      color:#fff;font-family:var(--font-display);font-size:14.5px;font-weight:800;letter-spacing:.25px;
+      box-shadow:0 10px 26px rgba(139,92,246,.32);
+      transition:transform .14s,opacity .16s,box-shadow .16s;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
     }
     .btn:active{transform:scale(.985);}
-    .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
-    .btn.secondary{background:rgba(255,255,255,.055);color:var(--text);border:1px solid var(--line2);box-shadow:none;}
-    .btn.small{padding:11px 12px;font-size:12px;border-radius:12px;}
+    .btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none;filter:grayscale(.35);}
+    .btn.secondary{
+      background:rgba(255,255,255,.06);color:#fff;border:1px solid var(--line);box-shadow:none;
+    }
+    .btn.small{min-height:42px;padding:9px 14px;font-size:12.5px;border-radius:12px;}
     .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
-    @media (max-width:420px){.btnrow{grid-template-columns:1fr;}}
+    @media (max-width:440px){.btnrow{grid-template-columns:1fr;}}
 
-    /* ── API Key Manager ─────────────────────────────────────── */
-    .key-input-wrap{position:relative;display:flex;align-items:center;}
-    .key-input-wrap .input{padding-right:46px;}
-    .eye-btn{
-      position:absolute;right:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
-      background:rgba(255,255,255,.05);color:var(--text);font-size:14px;cursor:pointer;display:grid;place-items:center;
-    }
-    .key-item{
-      padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);
-      display:flex;flex-direction:column;gap:8px;
-    }
-    .key-item.active{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.06);}
-    .key-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
-    .key-item-meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-    .key-actions{display:flex;gap:8px;}
-    .ghost-btn.danger{color:#fecdd3;border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08);}
-    .ghost-btn.good{color:#baf7db;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08);}
-
-    /* ── Notices ────────────────────────────────────────────── */
-    .notice{
-      padding:12px 14px;border-radius:13px;font-size:11.5px;line-height:1.6;
-      border:1px solid var(--line);background:rgba(255,255,255,.03);color:#d9e7ff;
-    }
-    .notice.warn{background:rgba(244,197,106,.08);border-color:rgba(244,197,106,.22);color:#ffeab8;}
-    .notice.bad{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.24);color:#ffd2da;}
-    .notice.good{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.22);color:#d0ffe9;}
-    .notice b{color:var(--text);}
-
-    /* ── Lists / orders ─────────────────────────────────────── */
-    .list{display:flex;flex-direction:column;gap:10px;}
-    .order{
-      padding:13px;border-radius:15px;border:1px solid var(--line);
-      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
-    }
-    .order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
-    .order-title{font-size:12.5px;font-weight:800;line-height:1.3;min-width:0;}
-    .order-title small{display:block;font-size:9.5px;color:var(--muted2);font-weight:600;margin-top:2px;}
-    .status{font-size:9px;padding:5px 8px;border-radius:999px;font-weight:900;white-space:nowrap;letter-spacing:.03em;text-transform:uppercase;}
-    .s-pending{background:rgba(90,162,255,.13);color:#bfd8ff;border:1px solid rgba(90,162,255,.24);}
-    .s-done{background:rgba(52,211,153,.13);color:#baf7db;border:1px solid rgba(52,211,153,.24);}
-    .s-fail{background:rgba(251,113,133,.13);color:#fecdd3;border:1px solid rgba(251,113,133,.24);}
-    .order-meta{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.65;}
-    .order-meta .mono{font-size:10px;color:#aebcd8;}
-    .order-actions{display:flex;gap:8px;margin-top:10px;}
-    .ghost-btn{
-      flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--line2);
-      background:rgba(255,255,255,.04);color:var(--text);font-size:10.5px;font-weight:700;cursor:pointer;
-      transition:background .15s,transform .12s;
-    }
-    .ghost-btn:active{transform:scale(.97);background:rgba(255,255,255,.1);}
-    .ghost-btn.gold{color:var(--gold2);border-color:rgba(244,197,106,.3);background:rgba(244,197,106,.07);}
-
-    /* ── Wallet / VIP guide ─────────────────────────────────── */
-    .wallet-hero{padding:20px;text-align:center;position:relative;overflow:hidden;}
-    .wallet-hero .big{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1;margin-top:8px;}
-    .wallet-hero .bdt{color:var(--gold2);font-size:13px;font-weight:800;margin-top:8px;}
-    .wallet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
-    .stat{padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);}
-    .stat .k{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;}
-    .stat .v{font-size:15px;font-weight:900;margin-top:5px;}
-    .pay-card{position:relative;overflow:hidden;padding:16px;border-radius:18px;border:1px solid rgba(244,197,106,.24);background:linear-gradient(135deg,rgba(244,197,106,.14),rgba(244,197,106,.03) 60%,rgba(0,0,0,.1));}
-    .pay-card .bk{font-size:19px;font-weight:900;letter-spacing:.6px;margin-top:8px;color:var(--gold2);}
-    .copy-btn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;border:1px solid rgba(244,197,106,.3);background:rgba(244,197,106,.1);color:var(--gold2);font-size:10.5px;font-weight:800;cursor:pointer;}
-    .step{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line);}
-    .step:last-child{border-bottom:0;}
-    .step .n{flex:none;width:23px;height:23px;border-radius:8px;display:grid;place-items:center;font-size:10.5px;font-weight:900;background:rgba(244,197,106,.13);color:var(--gold2);border:1px solid rgba(244,197,106,.22);}
-    .step .txt{font-size:11.5px;line-height:1.55;color:#cdd9ee;}
-    .step .txt b{color:var(--text);}
-    .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:11.5px;}
-    .kv:last-child{border-bottom:0;}
-    .kv .k{color:var(--muted);} .kv .v{font-weight:800;text-align:right;}
-
-    /* ── Bottom sheet ───────────────────────────────────────── */
+    /* ── Order Modal / Bottom Sheet ──────────────────────────────── */
     .overlay{
-      position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
-      background:rgba(2,4,9,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+      position:fixed;inset:0;z-index:65;display:flex;align-items:flex-end;justify-content:center;
+      background:rgba(4,2,12,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
       opacity:0;pointer-events:none;transition:opacity .22s ease;
     }
     .overlay.open{opacity:1;pointer-events:auto;}
+    @media (min-width:768px){
+      .overlay{align-items:center;padding:20px;}
+    }
     .sheet{
-      width:100%;max-width:560px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
-      background:linear-gradient(180deg,#101a30,#0a1020 55%,#080d18);
-      border:1px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;
-      padding:10px 16px calc(22px + var(--safe-bottom));
-      transform:translateY(102%);transition:transform .3s cubic-bezier(.22,.9,.3,1);
-      box-shadow:0 -20px 60px rgba(0,0,0,.6);
+      width:100%;max-width:600px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;
+      background:linear-gradient(180deg,#160c30 0%,#0c071b 60%,#07050f 100%);
+      border:1px solid rgba(168,85,247,.38);border-bottom:0;border-radius:26px 26px 0 0;
+      padding:10px 16px calc(18px + var(--safe-bottom));
+      transform:translateY(102%);transition:transform .28s cubic-bezier(.16,1,.3,1);
+      box-shadow:0 -20px 60px rgba(0,0,0,.72);
     }
-    @media (min-width:640px){ .sheet{max-width:760px;} }
+    @media (min-width:768px){
+      .sheet{border-bottom:1px solid rgba(168,85,247,.38);border-radius:24px;padding:18px 22px 22px;transform:translateY(18px) scale(.98);}
+      .overlay.open .sheet{transform:none;}
+    }
     .overlay.open .sheet{transform:none;}
-    .grab{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);margin:2px auto 14px;}
-    .sheet-head{display:flex;align-items:flex-start;gap:12px;}
-    .sheet-head .tile-icon{width:54px;height:54px;font-size:26px;border-radius:16px;}
-    .sheet-head .info{flex:1;min-width:0;}
-    .sheet-head h3{margin:0;font-size:16px;font-weight:900;line-height:1.25;}
-    .sheet-head .sub{font-size:10.5px;color:var(--muted);margin-top:4px;font-weight:600;}
-    .sheet-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
-    .sheet-rate{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px;}
-    .ratebox{padding:11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);}
-    .ratebox .k{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700;}
-    .ratebox .v{font-size:13px;font-weight:900;margin-top:4px;}
-    .quickgrid{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px;}
-    .quickgrid button{
-      padding:8px 11px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.04);
-      color:var(--text);font-size:11px;font-weight:700;cursor:pointer;
-    }
-    .quickgrid button:active{background:rgba(244,197,106,.12);border-color:rgba(244,197,106,.3);color:var(--gold2);}
-    .sheet-foot{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(0deg,#080d18 65%,transparent);}
+    .grab{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:2px auto 12px;}
+    @media (min-width:768px){.grab{display:none;}}
 
-    /* ── Toast ──────────────────────────────────────────────── */
+    .sheet-head{display:flex;align-items:flex-start;gap:12px;}
+    .sheet-head .svc-icon{width:52px;height:52px;font-size:24px;border-radius:15px;}
+    .sheet-head .info{flex:1;min-width:0;}
+    .sheet-head h3{margin:0;font-family:var(--font-display);font-size:17px;font-weight:900;line-height:1.25;color:#fff;}
+    .sheet-head .sub{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:600;}
+
+    .limits-banner{
+      margin-top:14px;padding:12px 13px;border-radius:15px;
+      border:1px solid rgba(34,211,238,.28);
+      background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(6,182,212,.09));
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    }
+    .lim-item .k{font-size:10.5px;color:var(--muted);font-weight:600;}
+    .lim-item .v{font-size:13.5px;font-weight:800;color:#fff;margin-top:2px;}
+    .lim-max-bal{
+      grid-column:1 / -1;
+      padding-top:9px;border-top:1px dashed rgba(255,255,255,.14);
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      font-size:12px;color:#a5f3fc;font-weight:700;
+    }
+
+    .quickgrid{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+    .quickgrid button{
+      min-height:38px;padding:7px 12px;border-radius:10px;
+      border:1px solid var(--line);background:rgba(255,255,255,.045);
+      color:#ede9fe;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+      transition:all .14s;
+    }
+    .quickgrid button:hover{border-color:var(--cyan);background:rgba(34,211,238,.12);}
+    .quickgrid button.active{
+      border-color:var(--cyan);background:rgba(34,211,238,.20);color:#fff;
+    }
+
+    .breakdown-card{
+      margin-top:14px;padding:14px;border-radius:16px;
+      border:1px solid rgba(168,85,247,.30);
+      background:rgba(12,7,26,.86);
+    }
+    .breakdown-title{
+      font-size:11.5px;font-weight:800;color:#d8b4fe;margin:0 0 8px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .bd-row{
+      display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+      padding:6px 0;font-size:12.5px;color:#ede9fe;
+    }
+    .bd-row .l{color:var(--muted);}
+    .bd-row .r{font-weight:700;text-align:right;}
+    .bd-row.deduct .r{color:#f9a8d4;}
+    .bd-row.total{
+      border-top:1px dashed rgba(255,255,255,.16);
+      margin-top:6px;padding-top:10px;font-size:14px;font-weight:800;
+    }
+    .bd-row.total .r.ok{color:#6ee7b7;}
+    .bd-row.total .r.short{color:#fda4af;}
+
+    .alert-inline{
+      margin-top:12px;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.55;
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .alert-inline.bad{background:rgba(251,113,133,.13);border:1px solid rgba(251,113,133,.45);color:#ffe4e6;}
+    .alert-inline.warn{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.36);color:#fef3c7;}
+    .alert-inline.good{background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.35);color:#d1fae5;}
+
+    .sheet-foot{
+      position:sticky;bottom:0;margin-top:14px;padding-top:10px;
+      background:linear-gradient(0deg,#080512 72%,transparent);
+    }
+
+    /* ── Orders & Transactions Lists ─────────────────────────────── */
+    .list{display:flex;flex-direction:column;gap:10px;}
+    .order-card{
+      padding:14px;border-radius:16px;border:1px solid var(--line);
+      background:linear-gradient(165deg,rgba(25,14,49,.82),rgba(11,7,24,.92));
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .order-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+    .order-title{font-family:var(--font-display);font-size:14px;font-weight:800;color:#fff;min-width:0;}
+    .order-title small{display:block;font-family:var(--font-body);font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+    .status-pill{
+      display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+      font-size:10px;font-weight:800;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em;
+    }
+    .st-pending{background:rgba(34,211,238,.12);color:#a5f3fc;border:1px solid rgba(34,211,238,.32);}
+    .st-progress{background:rgba(168,85,247,.16);color:#e9d5ff;border:1px solid rgba(168,85,247,.38);}
+    .st-done{background:rgba(52,211,153,.14);color:#a7f3d0;border:1px solid rgba(52,211,153,.36);}
+    .st-fail{background:rgba(251,113,133,.14);color:#fecdd3;border:1px solid rgba(251,113,133,.36);}
+    .order-stats{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+      padding:9px 10px;border-radius:11px;background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);font-size:11px;
+    }
+    .order-stats .k{color:var(--muted2);font-size:10px;}
+    .order-stats .v{color:#fff;font-weight:700;margin-top:1px;}
+    .order-link-row{
+      font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .order-actions{display:flex;gap:8px;}
+    .ghost-btn{
+      flex:1;min-height:38px;padding:7px 10px;border-radius:10px;
+      border:1px solid var(--line);background:rgba(255,255,255,.045);
+      color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;
+      transition:background .15s,border-color .15s,transform .12s;
+    }
+    .ghost-btn:hover{border-color:var(--cyan);background:rgba(34,211,238,.12);}
+    .ghost-btn:active{transform:scale(.97);}
+    .ghost-btn.good{color:#a7f3d0;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.10);}
+    .ghost-btn.danger{color:#fecdd3;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.10);}
+    .ghost-btn.gold{color:var(--gold2);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.10);}
+
+    /* ── Wallet, Key Manager & Deposit Flow ──────────────────────── */
+    .wallet-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px;}
+    @media (min-width:768px){.wallet-grid{grid-template-columns:repeat(4,1fr);}}
+    .stat-box{
+      padding:12px;border-radius:14px;border:1px solid var(--line-soft);
+      background:rgba(255,255,255,.035);
+    }
+    .stat-box .k{font-size:10.5px;color:var(--muted);font-weight:600;}
+    .stat-box .v{font-family:var(--font-display);font-size:15px;font-weight:800;margin-top:4px;color:#fff;}
+
+    .key-input-wrap{position:relative;display:flex;align-items:center;}
+    .key-input-wrap .input{padding-right:48px;}
+    .eye-btn{
+      position:absolute;right:7px;width:36px;height:36px;border-radius:10px;
+      border:1px solid var(--line);background:rgba(255,255,255,.06);
+      color:#fff;cursor:pointer;display:grid;place-items:center;
+    }
+    .key-item{
+      padding:12px;border-radius:14px;border:1px solid var(--line);
+      background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px;
+    }
+    .key-item.active{border-color:rgba(52,211,153,.42);background:rgba(52,211,153,.08);}
+    .key-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+    .key-actions{display:flex;gap:8px;}
+
+    .pay-card{
+      padding:16px;border-radius:18px;
+      border:1px solid rgba(251,191,36,.36);
+      background:linear-gradient(145deg,rgba(251,191,36,.12),rgba(139,92,246,.10) 60%,rgba(12,7,26,.92));
+    }
+    .pay-num{
+      font-family:var(--font-mono);font-size:21px;font-weight:700;letter-spacing:.5px;
+      color:var(--gold2);margin:6px 0;
+    }
+    .tx-row{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:12px;border-radius:14px;border:1px solid var(--line-soft);
+      background:rgba(255,255,255,.03);
+    }
+    .tx-left{min-width:0;flex:1;}
+    .tx-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .tx-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+    .tx-right{text-align:right;flex:none;}
+    .tx-amt{font-family:var(--font-display);font-size:14px;font-weight:800;}
+
+    /* ── Slide-over Drawers (Menu & Notifications) & Receipt Modal ── */
+    .drawer-backdrop{
+      position:fixed;inset:0;z-index:75;background:rgba(4,2,12,.72);
+      backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .2s ease;
+    }
+    .drawer-backdrop.open{opacity:1;pointer-events:auto;}
+    .drawer{
+      position:fixed;top:0;bottom:0;z-index:76;width:min(340px,88vw);
+      background:linear-gradient(180deg,#150b2d,#090514);
+      border-right:1px solid var(--line);padding:calc(16px + var(--safe-top)) 16px calc(20px + var(--safe-bottom));
+      display:flex;flex-direction:column;gap:14px;overflow-y:auto;
+      transition:transform .26s cubic-bezier(.16,1,.3,1);
+    }
+    .drawer.left{left:0;transform:translateX(-105%);}
+    .drawer.right{right:0;left:auto;border-right:0;border-left:1px solid var(--line);transform:translateX(105%);}
+    .drawer.open{transform:none;}
+
+    .drawer-nav-btn{
+      width:100%;min-height:46px;padding:10px 14px;border-radius:13px;
+      border:1px solid var(--line-soft);background:rgba(255,255,255,.035);color:#fff;
+      display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;cursor:pointer;
+    }
+    .drawer-nav-btn:hover{border-color:var(--cyan);background:rgba(139,92,246,.16);}
+
+    .modal-center{
+      position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:18px;
+      background:rgba(4,2,12,.78);backdrop-filter:blur(6px);
+      opacity:0;pointer-events:none;transition:opacity .2s ease;
+    }
+    .modal-center.open{opacity:1;pointer-events:auto;}
+    .receipt-box{
+      width:100%;max-width:440px;padding:20px;border-radius:22px;
+      border:1px solid rgba(52,211,153,.45);
+      background:linear-gradient(165deg,#180e36,#0a0617);
+      box-shadow:0 24px 64px rgba(0,0,0,.75);
+    }
+
+    /* ── Toast ───────────────────────────────────────────────────── */
     .toast{
-      position:fixed;left:50%;bottom:calc(84px + var(--safe-bottom));transform:translate(-50%,16px);
-      z-index:80;max-width:calc(100% - 28px);padding:11px 15px;border-radius:12px;
-      font-size:11.5px;font-weight:600;line-height:1.45;text-align:center;
-      background:rgba(16,26,48,.98);border:1px solid var(--line2);color:var(--text);
-      box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s ease;
+      position:fixed;left:50%;bottom:calc(82px + var(--safe-bottom));transform:translate(-50%,16px);
+      z-index:95;max-width:calc(100% - 28px);padding:11px 16px;border-radius:13px;
+      font-size:12px;font-weight:600;line-height:1.45;text-align:center;
+      background:rgba(18,10,36,.97);border:1px solid var(--line);color:#fff;
+      box-shadow:0 16px 42px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.2s ease;
     }
     .toast.show{opacity:1;transform:translate(-50%,0);}
-    .toast.good{border-color:rgba(52,211,153,.4);color:#d0ffe9;}
-    .toast.bad{border-color:rgba(251,113,133,.4);color:#ffd2da;}
-    .toast.warn{border-color:rgba(244,197,106,.4);color:#ffeab8;}
+    .toast.good{border-color:rgba(52,211,153,.5);color:#d1fae5;}
+    .toast.bad{border-color:rgba(251,113,133,.5);color:#ffe4e6;}
+    .toast.warn{border-color:rgba(251,191,36,.5);color:#fef3c7;}
 
-    /* ── Splash / loading ───────────────────────────────────── */
+    /* ── Splash & Help Helpers ───────────────────────────────────── */
     .splash{
-      position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;
-      gap:18px;padding:24px;background:
-        radial-gradient(700px 400px at 50% 20%, rgba(90,162,255,.16), transparent 60%),
-        linear-gradient(180deg,#05070f,#04060d);
-      transition:opacity .4s ease,visibility .4s ease;
+      position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:16px;padding:24px;
+      background:
+        radial-gradient(640px 360px at 50% 25%, rgba(168,85,247,.25), transparent 60%),
+        linear-gradient(180deg,#07050f,#05030b);
+      transition:opacity .32s ease,visibility .32s ease;
     }
     .splash.hide{opacity:0;visibility:hidden;}
-    .splash .mark{
-      width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font-size:36px;
-      background:linear-gradient(135deg,#1a2440,#0c1222);border:1px solid rgba(244,197,106,.45);
-      box-shadow:0 18px 50px rgba(244,197,106,.2);animation:pulse 1.6s ease-in-out infinite;
-    }
-    @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 18px 50px rgba(244,197,106,.18)}50%{transform:scale(1.05);box-shadow:0 22px 62px rgba(244,197,106,.3)}}
-    .splash h2{margin:0;font-size:18px;font-weight:900;letter-spacing:.4px;}
-    .splash p{margin:0;font-size:11.5px;color:var(--muted);}
-    .loadbar{width:180px;height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;}
-    .loadbar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#5aa2ff,#f4c56a);animation:load 1.15s ease-in-out infinite;}
+    .loadbar{width:190px;height:4px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;}
+    .loadbar i{display:block;height:100%;width:42%;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--magenta),var(--cyan));animation:load 1.1s ease-in-out infinite;}
     @keyframes load{0%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
-    .skeleton{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);position:relative;overflow:hidden;min-height:150px;}
-    .skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);transform:translateX(-100%);animation:shimmer 1.4s infinite;}
+
+    .step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line-soft);}
+    .step:last-child{border-bottom:0;}
+    .step .n{
+      flex:none;width:25px;height:25px;border-radius:8px;display:grid;place-items:center;
+      font-size:11px;font-weight:800;background:rgba(139,92,246,.22);color:#e9d5ff;
+      border:1px solid rgba(168,85,247,.38);
+    }
+    .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:12px;}
+    .kv:last-child{border-bottom:0;}
+    .kv .k{color:var(--muted);} .kv .v{font-weight:700;text-align:right;color:#fff;}
+
+    .skeleton{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);position:relative;overflow:hidden;min-height:178px;}
+    .skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(168,85,247,.12),transparent);transform:translateX(-100%);animation:shimmer 1.3s infinite;}
     @keyframes shimmer{100%{transform:translateX(100%)}}
 
     @media (prefers-reduced-motion:reduce){ *{animation-duration:.001s !important;transition-duration:.001s !important;} }
-    .hidden{display:none !important;}
   </style>
 </head>
 <body>
-  <!-- Loading splash -->
+  <!-- Splash Screen -->
   <div class="splash" id="splash">
-    <div class="mark">💎</div>
+    <div class="emblem-3d" style="width:74px;height:74px;border-radius:22px">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 18h18l-1.5-9-4.5 3.5L12 5l-3 7.5L4.5 9 3 18z" fill="url(#crG)" stroke="#fde68a" stroke-width="1.4" stroke-linejoin="round"/>
+        <defs><linearGradient id="crG" x1="3" y1="5" x2="21" y2="18"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+      </svg>
+    </div>
     <div style="text-align:center">
-      <h2>MR BOOST VIP</h2>
-      <p>Premium TikTok Growth Panel</p>
+      <h2 style="margin:0;font-family:var(--font-display);font-size:21px;font-weight:900;font-style:italic">MR BOOST VIP</h2>
+      <p style="margin:4px 0 0;font-size:12px;color:var(--muted)">Syncing Firebase &amp; Live Growth Panel…</p>
     </div>
     <div class="loadbar"><i></i></div>
-    <p class="small muted" style="margin-top:-6px">Securing live panel data…</p>
   </div>
 
   <div class="app" id="app">
-    <!-- Top bar -->
+    <!-- Top Header -->
     <header class="topbar">
-      <div class="logo">💎</div>
-      <div class="brand">
-        <h1>MR BOOST VIP</h1>
-        <p id="brandSub">Premium TikTok Growth Panel</p>
+      <button class="top-icon-btn" id="menuBtn" type="button" aria-label="Open navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h12"/></svg>
+      </button>
+
+      <div class="brand-lockup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 18h18l-1.5-9-4.5 3.5L12 5l-3 7.5L4.5 9 3 18z" fill="#fbbf24" stroke="#fde68a" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <h1 class="brand-title">MR BOOST VIP</h1>
       </div>
-      <div class="mode-pill" id="modePill">Syncing</div>
-      <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh">↻</button>
+
+      <button class="top-icon-btn" id="notifBtn" type="button" aria-label="Notifications">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge hidden" id="notifBadge">0</span>
+      </button>
     </header>
 
-    <!-- SHOP -->
+    <!-- SHOP TAB -->
     <section class="tabview active" id="tab-shop">
-      <div class="card hero">
-        <div class="hero-top">
-          <div style="min-width:0">
-            <div class="hero-label">Available Balance</div>
-            <div class="hero-bal" id="heroBalance">—</div>
-            <div class="hero-bdt" id="heroBalanceBdt">Loading balance…</div>
+      <div class="hero-grid">
+        <!-- Brand Hero Card -->
+        <div class="card brand-hero">
+          <div class="brand-hero-top">
+            <div class="emblem-3d" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" fill="rgba(168,85,247,.25)" stroke="#22d3ee" stroke-width="1.5"/>
+                <path d="M6.5 15h11l-1-5.5-2.8 2.2L12 7.5l-1.7 4.2-2.8-2.2-1 5.5z" fill="#fde68a"/>
+              </svg>
+            </div>
+            <div class="brand-hero-meta">
+              <div class="verified-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="#22d3ee"><path d="M12 2l2.4 2.1 3.1-.3.8 3.1 2.7 1.6-1.1 3 1.1 3-2.7 1.6-.8 3.1-3.1-.3L12 22l-2.4-2.1-3.1.3-.8-3.1L3 15.5l1.1-3L3 9.5l2.7-1.6.8-3.1 3.1.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.6-1.6-1.4 1.4 3 3z"/></svg>
+                <span>Verified VIP Growth Panel</span>
+              </div>
+              <div class="brand-hero-title">Cyber-VIP Service Console</div>
+              <p class="brand-hero-sub" id="brandSub">TikTok Views, Likes, Followers &amp; Engagement</p>
+            </div>
           </div>
-          <div class="vip-chip" id="heroVip">VIP LOCKED</div>
+
+          <div class="brand-hero-foot">
+            <div class="sync-status" id="modePill"><span class="sync-dot"></span><span>Syncing</span></div>
+            <span class="hero-crown-tag">👑 Priority Delivery • Bot Synced</span>
+          </div>
         </div>
-        <div class="hero-row">
-          <span class="mini-pill">⏱ <b id="heroCooldown">—</b></span>
-          <span class="mini-pill">💱 $1 = <b id="heroRate">127</b> BDT</span>
-          <button class="mini-pill action" id="heroKeyBtn" type="button">🔑 <b id="heroKeyStatus">API Key</b></button>
+
+        <!-- Available Balance & Quick-Action Hero Card -->
+        <div class="card balance-hero">
+          <div class="bal-head">
+            <div style="min-width:0">
+              <div class="bal-label">Available Balance</div>
+              <div class="bal-usd num" id="heroBalance">—</div>
+              <div class="bal-bdt num" id="heroBalanceBdt">Loading Firebase balance…</div>
+            </div>
+            <div class="spark-wrap">
+              <button class="vip-tier-badge" id="heroVip" type="button">VIP LOCKED</button>
+              <svg width="86" height="28" viewBox="0 0 86 28" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="spLine" x1="0" y1="0" x2="86" y2="0"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+                  <linearGradient id="spFill" x1="0" y1="0" x2="0" y2="28"><stop stop-color="#22d3ee" stop-opacity=".28"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+                </defs>
+                <path d="M2 24L16 19L28 21L44 12L58 14L72 6L84 3V27H2V24Z" fill="url(#spFill)"/>
+                <path d="M2 24L16 19L28 21L44 12L58 14L72 6L84 3" stroke="url(#spLine)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="vip-progress-wrap">
+            <div class="vip-progress-row">
+              <span id="vipPerkLabel">4 Standard Services Active • Unlock 14 VIP Tiers</span>
+              <span class="num" id="heroCooldownLabel">Cooldown: <b id="heroCooldown">Ready</b></span>
+            </div>
+            <div class="vip-bar"><i id="vipProgressBar" style="width:24%"></i></div>
+          </div>
+
+          <div class="action-pills">
+            <button class="mini-act" id="refreshBtn" type="button" aria-label="Refresh real-time balance">
+              <svg class="spin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>Refresh</span>
+            </button>
+            <button class="mini-act" id="heroRateBtn" type="button">
+              <span>$1 = <b id="heroRate">127</b> BDT</span>
+            </button>
+            <button class="mini-act glow" id="heroKeyBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              <span id="heroKeyStatus">Connect / Deposit</span>
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- Service Launcher -->
       <div class="sec-head">
         <div>
           <h2>Service Launcher</h2>
-          <p>Tap any app to order • live USD &amp; BDT</p>
+          <p>Select any service to see live limits, max affordable quantity &amp; transparent breakdown</p>
         </div>
-        <span class="count" id="shopCount">0 apps</span>
+        <span class="sec-count" id="shopCount">0 services</span>
       </div>
 
       <div class="search-wrap">
-        <span class="ic">🔎</span>
-        <input class="search" id="search" type="search" autocomplete="off" placeholder="Search views, likes, followers…" />
+        <div class="search-box">
+          <span class="search-ic">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          </span>
+          <input class="search" id="search" type="search" autocomplete="off" placeholder="Search by service name, ID (e.g. 18616), or keyword…" />
+          <button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Clear search">✕</button>
+        </div>
+        <button class="search-go" id="searchGoBtn" type="button">Filter</button>
       </div>
+
       <div class="chips" id="filters">
         <button class="chip active" data-filter="all" type="button">All</button>
         <button class="chip" data-filter="views" type="button">Views</button>
         <button class="chip" data-filter="likes" type="button">Likes</button>
         <button class="chip" data-filter="followers" type="button">Followers</button>
-        <button class="chip" data-filter="viplocked" type="button">VIP Locked</button>
         <button class="chip" data-filter="engagement" type="button">Engagement</button>
-        <button class="chip" data-filter="orders" type="button">Orders/Status</button>
+        <button class="chip" data-filter="viplocked" type="button">VIP Locked</button>
+        <button class="chip" data-filter="standard" type="button">Standard</button>
       </div>
 
       <div class="app-grid" id="servicesGrid">
         <div class="skeleton"></div><div class="skeleton"></div>
         <div class="skeleton"></div><div class="skeleton"></div>
       </div>
-      <div class="empty-box hidden" id="emptyServices">No apps match your search. Try another keyword or filter.</div>
+      <div class="empty-box hidden" id="emptyServices">No services match your search. Clear your filter or try another keyword.</div>
 
-      <div class="notice warn" id="shopHint" style="margin-top:14px">
-        🔒 VIP apps unlock after admin approval. Standard Views <b>18616 / 20798</b> and Likes <b>24048 / 24051</b> are open to everyone.
-      </div>
-
-      <div class="notice warn" id="sessionNotice" style="margin-top:14px">
+      <div class="notice warn" id="sessionNotice" style="margin-top:16px">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
-          <div><b>⚠️ Special Warning / বিশেষ সতর্কতা</b></div>
-          <div class="pill" style="margin:0"><span class="dot" style="background:var(--bad);box-shadow:0 0 0 4px rgba(251,113,133,.12)"></span><span>Session Timer: <b id="sessionTimer">05:00</b></span></div>
+          <b>Sync &amp; Session Guard / লাইভ সিঙ্ক সতর্কতা</b>
+          <span class="mono" style="font-size:12px;color:var(--gold2);font-weight:700">Session: <b id="sessionTimer">05:00</b></span>
         </div>
-        <div style="margin-top:8px;line-height:1.75">
-          নির্ধারিত <b>৫ মিনিটের</b> মধ্যে অর্ডার/কাজ/সেশন সম্পন্ন করুন। সময় শেষ হলে সিস্টেম স্বয়ংক্রিয়ভাবে ডেটা রি-সিঙ্ক করবে; প্রয়োজনে পেজ রিফ্রেশ করুন।
-          ব্যালেন্স, API কী ও অর্ডার <b>রিয়েল-টাইম সিঙ্ক</b> হয় (বট ও Firebase shared state-এর সাথে) — বট থেকে বদলালে এখানে দেখাবে, আর এখান থেকে API Key বা অর্ডার আপডেট করলে বটেও সাথে সাথে সিঙ্ক হবে।
-          <br><span style="color:var(--muted)">Complete your session within <b>5 minutes</b>. Balance, API keys &amp; orders sync in real time with the Telegram bot and Firebase backup.</span>
+        <div style="margin-top:6px;font-size:11.5px;line-height:1.65">
+          ব্যালেন্স, API Key ও অর্ডার বট এবং Firebase-এর সাথে রিয়েল-টাইম সিঙ্ক থাকে। প্রতি ৫ মিনিটে ডেটা অটো রি-সিঙ্ক হয়; প্রতিটি অর্ডার unique <span class="mono">request_id</span> দিয়ে সুরক্ষিত।
         </div>
       </div>
     </section>
 
-    <!-- ORDERS -->
+    <!-- ORDERS TAB -->
     <section class="tabview" id="tab-orders">
-      <div class="sec-head" style="margin-top:14px">
+      <div class="sec-head" style="margin-top:8px">
         <div>
           <h2>Order Status &amp; Refill</h2>
-          <p>Live check by Order ID • auto refund on failures</p>
+          <p>Check live delivery status by Order ID or request a refill</p>
         </div>
       </div>
+
       <div class="card card-pad">
         <div class="field">
-          <label for="orderId">Order ID</label>
-          <input class="input" id="orderId" inputmode="numeric" placeholder="e.g. 12345" />
+          <label for="orderId">Order ID / API Order ID</label>
+          <input class="input mono" id="orderId" inputmode="numeric" placeholder="e.g. 104 or 985412" />
         </div>
         <div class="btnrow">
-          <button class="btn secondary small" id="checkOrderBtn" type="button">🔎 Check Status</button>
-          <button class="btn secondary small" id="refillBtn" type="button">🔁 Request Refill</button>
+          <button class="btn secondary small" id="checkOrderBtn" type="button">Check Status</button>
+          <button class="btn secondary small" id="refillBtn" type="button">Request Refill</button>
         </div>
-        <div class="notice" id="orderCheckMsg" style="margin-top:12px">Enter an order ID to see live status.</div>
+        <div class="notice" id="orderCheckMsg" style="margin-top:12px">Enter an Order ID above to check live status.</div>
       </div>
 
       <div class="sec-head">
         <div>
           <h2>Recent Orders</h2>
-          <p>Tap re-order to load an order again</p>
+          <p>Live status, deducted cost &amp; remaining balance snapshot</p>
         </div>
-        <span class="count" id="ordersCount">0</span>
+        <span class="sec-count" id="ordersCount">0 orders</span>
       </div>
-      <div class="list" id="ordersList"><div class="muted small">No orders loaded yet.</div></div>
+      <div class="list" id="ordersList"><div class="empty-box">No orders loaded yet.</div></div>
     </section>
 
-    <!-- WALLET -->
+    <!-- WALLET TAB -->
     <section class="tabview" id="tab-wallet">
-      <div class="card wallet-hero" style="margin-top:14px">
-        <div class="hero-label">Wallet Balance</div>
-        <div class="big" id="walletBalance">—</div>
-        <div class="bdt" id="walletBalanceBdt">Loading balance…</div>
+      <div class="card balance-hero" style="margin-top:8px">
+        <div class="bal-head">
+          <div>
+            <div class="bal-label">Firebase Wallet Balance</div>
+            <div class="bal-usd num" id="walletBalance">—</div>
+            <div class="bal-bdt num" id="walletBalanceBdt">Loading balance…</div>
+          </div>
+          <span class="vip-tier-badge" id="walletVipBadge">LOCKED</span>
+        </div>
         <div class="wallet-grid">
-          <div class="stat"><div class="k">VIP Access</div><div class="v" id="walletVip">LOCKED</div></div>
-          <div class="stat"><div class="k">Cooldown</div><div class="v" id="walletCooldown">—</div></div>
-          <div class="stat"><div class="k">Rate</div><div class="v gold" id="walletRate">$1 = 127</div></div>
-          <div class="stat"><div class="k">Sync Source</div><div class="v small" id="walletSyncSource">Syncing…</div></div>
+          <div class="stat-box"><div class="k">VIP Tier</div><div class="v" id="walletVip">LOCKED</div></div>
+          <div class="stat-box"><div class="k">Cooldown</div><div class="v" id="walletCooldown">—</div></div>
+          <div class="stat-box"><div class="k">Exchange Rate</div><div class="v gold" id="walletRate">$1 = 127</div></div>
+          <div class="stat-box"><div class="k">Sync Channel</div><div class="v cyan" id="walletSyncSource">Syncing</div></div>
         </div>
       </div>
 
+      <!-- API Key Manager -->
       <div class="sec-head">
         <div>
           <h2>API Key Sync &amp; Manager</h2>
-          <p>Connect or update your key — syncs with Telegram bot</p>
+          <p>Connect or switch keys — syncs instantly with Telegram bot</p>
         </div>
-        <span class="count" id="walletKeysCount">0 / 4 keys</span>
+        <span class="sec-count" id="walletKeysCount">0 / 4 keys</span>
       </div>
-      <div class="card card-pad" id="apiKeyCard">
+      <div class="card card-pad">
         <div class="notice" id="activeKeyBanner" style="margin-bottom:12px">No active API key connected yet.</div>
         <div class="field">
-          <label for="apiKeyInput">API Key (কানেক্ট / আপডেট)</label>
+          <label for="apiKeyInput">API Key (কানেক্ট বা আপডেট করুন)</label>
           <div class="key-input-wrap">
             <input class="input mono" id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key…" />
             <button class="eye-btn" id="toggleKeyVisBtn" type="button" aria-label="Show or hide key">👁</button>
           </div>
-          <div class="hint">লাইভ ব্যালেন্স যাচাই করে সেভ করা হবে। সর্বোচ্চ ৪টি কী রাখা যাবে; একটি শেষ হলে পরেরটি অটোমেটিক অ্যাক্টিভ হবে।</div>
+          <div class="hint">লাইভ ব্যালেন্স যাচাই করে সেভ হবে। সর্বোচ্চ ৪টি কী রাখা যাবে; একটি শেষ হলে পরেরটি অটো অ্যাক্টিভ হবে।</div>
         </div>
         <div class="btnrow">
-          <button class="btn small" id="connectKeyBtn" type="button">🔗 Connect / Update Key</button>
-          <button class="btn secondary small" id="addReserveKeyBtn" type="button">➕ Add as Reserve</button>
+          <button class="btn small" id="connectKeyBtn" type="button">Connect / Update Key</button>
+          <button class="btn secondary small" id="addReserveKeyBtn" type="button">Add as Reserve</button>
         </div>
-        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <span class="small muted">Saved Keys</span>
-          <button class="ghost-btn" id="refreshKeysBtn" type="button" style="flex:0 0 auto;padding:7px 11px">🔄 Refresh Keys</button>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="small muted">Saved Wallet Keys</span>
+          <button class="ghost-btn" id="refreshKeysBtn" type="button" style="flex:0 0 auto;padding:6px 12px">Refresh Keys</button>
         </div>
         <div class="list" id="keysList" style="margin-top:10px">
-          <div class="muted small">No saved keys yet.</div>
+          <div class="empty-box" style="padding:18px">No saved keys yet.</div>
         </div>
       </div>
 
+      <!-- Deposit / Top-Up Request Flow -->
       <div class="sec-head">
         <div>
-          <h2>bKash VIP Upgrade</h2>
-          <p>Fast manual approval by admin</p>
+          <h2>Deposit &amp; VIP Top-Up</h2>
+          <p>Send bKash &amp; submit TrxID for fast admin approval</p>
         </div>
       </div>
       <div class="pay-card">
-        <div class="hero-label" style="color:#ffe6a8">bKash Personal</div>
-        <div class="bk" id="walletBkash">01788678736</div>
-        <div class="hint" style="color:#f6dca6">Minimum rate: <b id="walletPayRate">$1 = 127 BDT</b> · Send payment, then contact admin with the TrxID.</div>
-        <button class="copy-btn" id="copyBkash" type="button">⧉ Copy bKash Number</button>
+        <div class="bal-label" style="color:var(--gold2)">bKash Personal Number</div>
+        <div class="pay-num" id="walletBkash">01788678736</div>
+        <div class="hint" style="color:#fde68a">Conversion rate: <b id="walletPayRate">$1 = 127 BDT</b> · Send Money first, then submit your TrxID below.</div>
+        <button class="ghost-btn gold" id="copyBkash" type="button" style="margin-top:10px;max-width:210px">Copy bKash Number</button>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px dashed rgba(251,191,36,.25)">
+          <div class="btnrow" style="margin-top:0">
+            <div class="field">
+              <label for="depAmount">Amount (BDT ৳)</label>
+              <input class="input num" id="depAmount" type="number" min="10" step="1" placeholder="e.g. 500" />
+            </div>
+            <div class="field">
+              <label for="depTrx">bKash TrxID</label>
+              <input class="input mono" id="depTrx" type="text" placeholder="e.g. BG74X91KL" />
+            </div>
+          </div>
+          <div class="btnrow">
+            <div class="field">
+              <label for="depSender">Sender Number (Optional)</label>
+              <input class="input mono" id="depSender" type="text" placeholder="017XXXXXXXX" />
+            </div>
+            <div class="field">
+              <label for="depNote">Purpose / Note</label>
+              <input class="input" id="depNote" type="text" placeholder="Balance top-up or VIP unlock" />
+            </div>
+          </div>
+          <div class="hint" id="depEstimateHint" style="color:#fde68a">Estimated credit: $0.00</div>
+          <button class="btn small" id="submitDepositBtn" type="button" style="margin-top:10px">Submit Deposit Request</button>
+        </div>
       </div>
 
-      <div class="card card-pad" style="margin-top:12px">
-        <div class="kv"><span class="k">Delivery (normal)</span><span class="v">1–2 hours</span></div>
-        <div class="kv"><span class="k">Delivery (peak load)</span><span class="v">up to 24 hours</span></div>
-        <div class="kv"><span class="k">Auto refund</span><span class="v green">Failed / canceled</span></div>
-        <div class="kv"><span class="k">Support</span><span class="v">Contact admin</span></div>
+      <!-- Full Transaction History -->
+      <div class="sec-head">
+        <div>
+          <h2>Transaction History</h2>
+          <p>Orders, auto-refunds &amp; top-up requests</p>
+        </div>
+        <span class="sec-count" id="txCount">0 entries</span>
       </div>
+      <div class="list" id="txList"><div class="empty-box">No transactions recorded yet.</div></div>
     </section>
 
-    <!-- HELP -->
+    <!-- HELP TAB -->
     <section class="tabview" id="tab-help">
-      <div class="sec-head" style="margin-top:14px">
+      <div class="sec-head" style="margin-top:8px">
         <div>
           <h2>How It Works</h2>
-          <p>Order in four quick steps</p>
+          <p>Order safely in four transparent steps</p>
         </div>
+        <button class="ghost-btn" id="openFaqModalBtn" type="button" style="flex:0 0 auto;padding:6px 12px">Quick Support</button>
       </div>
       <div class="card card-pad">
-        <div class="step"><span class="n">1</span><div class="txt"><b>Connect your API key</b> in the Telegram bot or right inside the Wallet tab. Both stay synced.</div></div>
-        <div class="step"><span class="n">2</span><div class="txt"><b>Pick an app.</b> Standard apps work instantly. VIP apps unlock after admin approval.</div></div>
-        <div class="step"><span class="n">3</span><div class="txt"><b>Enter your TikTok link</b> and quantity. Live USD and BDT cost is calculated automatically.</div></div>
-        <div class="step"><span class="n">4</span><div class="txt"><b>Track it.</b> Use Order Status for live progress. Failed or canceled orders refund automatically.</div></div>
+        <div class="step"><span class="n">1</span><div><b>Connect your API key</b> inside the Telegram bot or Wallet tab. Balances stay synced automatically.</div></div>
+        <div class="step"><span class="n">2</span><div><b>Choose any service.</b> Standard services work immediately; VIP tiers unlock after admin approval.</div></div>
+        <div class="step"><span class="n">3</span><div><b>Verify limits &amp; cost.</b> The order sheet displays Min, Max, Max Affordable quantity, deduction, and remaining balance live.</div></div>
+        <div class="step"><span class="n">4</span><div><b>Track &amp; refill.</b> Monitor real-time delivery in Orders. Failed orders auto-refund with full balance updates.</div></div>
       </div>
 
       <div class="sec-head">
         <div>
-          <h2>Service IDs</h2>
-          <p>Standard apps vs VIP apps</p>
+          <h2>Service Directory</h2>
+          <p>Standard &amp; VIP IDs</p>
         </div>
       </div>
       <div class="card card-pad">
-        <div class="kv"><span class="k">Standard Views</span><span class="v">18616 · 20798</span></div>
-        <div class="kv"><span class="k">Standard Likes</span><span class="v">24048 · 24051</span></div>
-        <div class="kv"><span class="k">VIP Views / Likes</span><span class="v">24025 · 24037 · 24049 · 24050 · 24052</span></div>
-        <div class="kv"><span class="k">VIP Followers</span><span class="v">Tier 1 – 6 (real panel)</span></div>
-        <div class="kv"><span class="k">VIP Engagement</span><span class="v">Shares · Saves · Comments</span></div>
+        <div class="kv"><span class="k">Standard Views</span><span class="v mono">18616 · 20798</span></div>
+        <div class="kv"><span class="k">Standard Likes</span><span class="v mono">24048 · 24051</span></div>
+        <div class="kv"><span class="k">VIP Views / Likes</span><span class="v mono">24025 · 24037 · 24049 · 24050 · 24052</span></div>
+        <div class="kv"><span class="k">VIP Followers</span><span class="v">Tier 1 – Tier 6</span></div>
+        <div class="kv"><span class="k">VIP Engagement</span><span class="v">Shares · Favorites · Comments</span></div>
       </div>
 
       <div class="sec-head">
         <div>
-          <h2>Policies</h2>
-          <p>Fair, transparent, and fast</p>
+          <h2>Transparency &amp; Safeguards</h2>
+          <p>Built-in protection against errors and double charges</p>
         </div>
       </div>
       <div class="card card-pad">
-        <div class="step"><span class="n">$</span><div class="txt"><b>Pricing.</b> Rates are per 1,000. USD and BDT are shown before you order. $1 = 127 BDT.</div></div>
-        <div class="step"><span class="n">⏱</span><div class="txt"><b>Cooldown.</b> Admin sets a global or per-user cooldown (default 600 minutes). Enforced across bot and Mini App.</div></div>
-        <div class="step"><span class="n">♻️</span><div class="txt"><b>Refill.</b> Request a refill from the Orders tab with your Order ID. Admin reviews it.</div></div>
-        <div class="step"><span class="n">🛡️</span><div class="txt"><b>Idempotency.</b> Every action carries a unique request ID to prevent duplicate charges or double orders.</div></div>
+        <div class="step"><span class="n">$</span><div><b>Exact Rate Conversion.</b> All costs display live in USD and BDT ($1 = 127 BDT) before confirmation.</div></div>
+        <div class="step"><span class="n">⏱</span><div><b>Cooldown Guard.</b> Bot &amp; Mini App share one cooldown state so orders never fail mid-flight.</div></div>
+        <div class="step"><span class="n">🛡</span><div><b>Idempotent Requests.</b> Every order &amp; key operation sends a unique <span class="mono">request_id</span> to block duplicate deductions.</div></div>
       </div>
     </section>
   </div>
 
-  <!-- Bottom nav -->
-  <nav class="nav" id="nav">
-    <button class="active" data-tab="shop" type="button"><span class="ni">🛍️</span>Shop</button>
-    <button data-tab="orders" type="button"><span class="ni">📦</span>Orders</button>
-    <button data-tab="wallet" type="button"><span class="ni">💳</span>Wallet</button>
-    <button data-tab="help" type="button"><span class="ni">💡</span>Help</button>
+  <!-- Bottom Navigation Bar -->
+  <nav class="nav" id="nav" aria-label="Main navigation">
+    <button class="active" data-tab="shop" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Shop</span>
+    </button>
+    <button data-tab="orders" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>Orders</span>
+    </button>
+    <button data-tab="wallet" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span>Wallet</span>
+    </button>
+    <button data-tab="help" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Help</span>
+    </button>
   </nav>
 
-  <!-- Service bottom sheet -->
+  <!-- Order Modal / Bottom Sheet -->
   <div class="overlay" id="sheetOverlay" role="dialog" aria-modal="true" aria-labelledby="sheetName">
     <div class="sheet" id="sheet">
       <div class="grab"></div>
       <div class="sheet-head">
-        <div class="tile-icon" id="sheetIcon" style="--a:#5aa2ff">🎯</div>
+        <div class="svc-icon" id="sheetIcon" style="--a:#8b5cf6">🎯</div>
         <div class="info">
           <h3 id="sheetName">Select a service</h3>
           <div class="sub" id="sheetSub">—</div>
-          <div class="sheet-badges" id="sheetBadges"></div>
         </div>
-        <button class="icon-btn" id="sheetClose" type="button" aria-label="Close">✕</button>
+        <button class="top-icon-btn" id="sheetClose" type="button" aria-label="Close order modal">✕</button>
       </div>
 
-      <div class="sheet-rate">
-        <div class="ratebox"><div class="k">Rate / 1,000</div><div class="v" id="sheetRate">—</div></div>
-        <div class="ratebox"><div class="k">Min / Max</div><div class="v" id="sheetMinMax">—</div></div>
+      <!-- Service Limits & Max Possible by Balance -->
+      <div class="limits-banner">
+        <div class="lim-item">
+          <div class="k">সর্বনিম্ন ও সর্বোচ্চ সীমা (Min / Max)</div>
+          <div class="v num" id="sheetMinMax">সর্বনিম্ন: 100 | সর্বোচ্চ: 1,250</div>
+        </div>
+        <div class="lim-item">
+          <div class="k">রেট (Rate per 1,000)</div>
+          <div class="v num cyan" id="sheetRate">$0.00 / ৳0.00</div>
+        </div>
+        <div class="lim-max-bal">
+          <span id="sheetMaxPossibleText">আপনার ব্যালেন্স অনুযায়ী সর্বোচ্চ 0টি নিতে পারবেন</span>
+          <span class="mono" id="sheetMaxPossibleCap" style="color:var(--gold2);font-size:11px">Max Limit: —</span>
+        </div>
       </div>
 
-      <div style="margin-top:16px">
+      <div style="margin-top:14px">
         <div class="field">
-          <label for="link">TikTok ভিডিও/পোস্ট</label>
+          <label for="link">TikTok ভিডিও / প্রোফাইল লিংক (Target Link)</label>
           <input class="input" id="link" inputmode="url" placeholder="https://www.tiktok.com/@user/video/..." />
+          <div class="hint" id="linkHint">সঠিক https://www.tiktok.com/... অথবা vt.tiktok.com/... লিংক দিন।</div>
         </div>
+
         <div class="field" style="margin-top:12px">
-          <label for="qty">Quantity</label>
-          <input class="input" id="qty" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter quantity" />
-          <div class="hint" id="qtyHint">Select a service to see limits.</div>
+          <label for="qty">পরিমাণ (Order Quantity)</label>
+          <input class="input num" id="qty" type="number" min="1" step="1" inputmode="numeric" placeholder="Enter quantity" />
+          <div class="hint" id="qtyHint">সর্বনিম্ন এবং সর্বোচ্চ সীমা দেখে পরিমাণ লিখুন।</div>
         </div>
         <div class="quickgrid" id="quickQty"></div>
       </div>
 
-      <div class="calc">
-        <div class="calc-row"><span class="l">Service</span><span id="calcService">—</span></div>
-        <div class="calc-row"><span class="l">Quantity</span><span id="calcQty">—</span></div>
-        <div class="calc-total">
-          <div style="display:flex;justify-content:space-between;gap:10px"><span class="l" style="color:var(--muted);font-size:12px;font-weight:700">Estimated total</span><span class="usd" id="calcUsd">$0.00</span></div>
-          <div class="bdt" id="calcBdt">৳0.00</div>
+      <!-- Crystal-Clear Pricing & Balance Summary Box -->
+      <div class="breakdown-card">
+        <div class="breakdown-title">
+          <span>ব্যালেন্স ও খরচের সম্পূর্ণ হিসাব (Balance Breakdown)</span>
+          <span class="mono" id="calcRateTag">$1 = 127 BDT</span>
+        </div>
+        <div class="bd-row">
+          <span class="l">সার্ভিস (Service)</span>
+          <span class="r" id="calcService">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="l">অর্ডার পরিমাণ (Quantity)</span>
+          <span class="r num" id="calcQty">—</span>
+        </div>
+        <div class="bd-row">
+          <span class="l">বর্তমান ব্যালেন্স (Current Balance)</span>
+          <span class="r num" id="calcCurBal">$0.00 (৳0.00)</span>
+        </div>
+        <div class="bd-row deduct">
+          <span class="l">অর্ডারে কাটা হবে (Order Deduction)</span>
+          <span class="r num" id="calcDeduct">-$0.00 (-৳0.00)</span>
+        </div>
+        <div class="bd-row total">
+          <span class="l" style="color:#fff">অর্ডার শেষে অবশিষ্ট থাকবে (Remaining Balance)</span>
+          <span class="r num ok" id="calcRemaining">$0.00 (৳0.00)</span>
         </div>
       </div>
 
-      <div class="notice warn" id="sheetNotice" style="margin-top:12px">Select a service to start.</div>
+      <!-- Strict Validation Alert Box -->
+      <div class="alert-inline warn" id="sheetNotice">
+        <div id="sheetNoticeText">Select a service to start.</div>
+        <button class="btn secondary small hidden" id="sheetAddBalBtn" type="button">💳 Add Balance / Wallet</button>
+      </div>
 
       <div class="sheet-foot">
-        <button class="btn" id="placeBtn" type="button">Place Order</button>
-        <div class="hint" id="sheetFootHint" style="text-align:center">Final charge is validated by the bot before the order is sent.</div>
+        <button class="btn" id="placeBtn" type="button">Confirm &amp; Place Order</button>
+        <div class="hint" id="sheetFootHint" style="text-align:center">Strict limit &amp; balance checks run before submission.</div>
       </div>
+    </div>
+  </div>
+
+  <!-- Menu Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer left" id="menuDrawer" aria-label="Menu drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div class="brand-lockup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fbbf24"><path d="M3 18h18l-1.5-9-4.5 3.5L12 5l-3 7.5L4.5 9 3 18z"/></svg>
+        <span class="brand-title" style="font-size:17px">MR BOOST VIP</span>
+      </div>
+      <button class="top-icon-btn" id="closeMenuBtn" type="button" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="card card-pad" style="padding:13px">
+      <div class="small muted">Account</div>
+      <div style="font-weight:800;font-size:15px;margin-top:2px" id="drawerUserName">Telegram User</div>
+      <div class="mono small cyan" style="margin-top:2px" id="drawerUserId">UID: —</div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:12px">
+        <span class="muted">Balance:</span>
+        <b class="num" id="drawerUserBal">—</b>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="drawer-nav-btn" data-drawer-tab="shop" type="button"><span>🛍 Service Launcher</span><span>→</span></button>
+      <button class="drawer-nav-btn" data-drawer-tab="orders" type="button"><span>📦 Order Tracker</span><span>→</span></button>
+      <button class="drawer-nav-btn" data-drawer-tab="wallet" type="button"><span>💳 Wallet &amp; API Keys</span><span>→</span></button>
+      <button class="drawer-nav-btn" data-drawer-tab="help" type="button"><span>💡 Help &amp; Policies</span><span>→</span></button>
+      <button class="drawer-nav-btn" id="drawerSyncBtn" type="button"><span>🔄 Sync Firebase Now</span><span>↻</span></button>
+    </div>
+  </aside>
+
+  <!-- Notification Center Drawer -->
+  <aside class="drawer right" id="notifDrawer" aria-label="Notification center">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3 style="margin:0;font-family:var(--font-display);font-size:17px;font-weight:800">Notifications</h3>
+      <button class="top-icon-btn" id="closeNotifBtn" type="button" aria-label="Close notifications">✕</button>
+    </div>
+    <button class="ghost-btn" id="markReadBtn" type="button" style="flex:0 0 auto">Mark All Read</button>
+    <div class="list" id="notifList"></div>
+  </aside>
+
+  <!-- Post-Order Confirmation Summary Modal -->
+  <div class="modal-center" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="receipt-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <span class="status-pill st-done">Order Confirmed</span>
+        <button class="top-icon-btn" id="closeReceiptBtn" type="button" aria-label="Close receipt">✕</button>
+      </div>
+      <h3 id="receiptTitle" style="margin:12px 0 4px;font-family:var(--font-display);font-size:19px;font-weight:900">অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h3>
+      <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">Your balance has been updated and synced with Bot &amp; Firebase.</p>
+      <div class="breakdown-card" style="margin-top:0">
+        <div class="bd-row"><span class="l">Order ID</span><span class="r mono cyan" id="recOrderId">—</span></div>
+        <div class="bd-row"><span class="l">Service</span><span class="r" id="recService">—</span></div>
+        <div class="bd-row"><span class="l">Quantity</span><span class="r num" id="recQty">—</span></div>
+        <div class="bd-row deduct"><span class="l">Deducted Cost</span><span class="r num" id="recCost">—</span></div>
+        <div class="bd-row total"><span class="l" style="color:#fff">Remaining Balance</span><span class="r num ok" id="recRem">—</span></div>
+      </div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn small" id="recTrackBtn" type="button">Track in Orders</button>
+        <button class="btn secondary small" id="recDoneBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Support & FAQ Modal -->
+  <div class="modal-center" id="faqModal" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+    <div class="receipt-box" style="border-color:rgba(168,85,247,.42)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <h3 id="faqTitle" style="margin:0;font-family:var(--font-display);font-size:18px;font-weight:800">Quick Support &amp; FAQ</h3>
+        <button class="top-icon-btn" id="closeFaqBtn" type="button" aria-label="Close FAQ">✕</button>
+      </div>
+      <div style="margin-top:12px">
+        <div class="step"><span class="n">Q</span><div><b>অর্ডার সীমা (Max 1,250)?</b><br><span class="small muted">প্রতিটি অ্যাকাউন্টের সেফটি লিমিট অনুযায়ী সার্ভিসে নির্দিষ্ট Max থাকে। বড় লিমিটের জন্য অ্যাডমিনের সাথে যোগাযোগ করুন।</span></div></div>
+        <div class="step"><span class="n">Q</span><div><b>ব্যালেন্স রিফান্ড হয়?</b><br><span class="small muted">হ্যাঁ, কোনো অর্ডার Failed বা Canceled হলে সিস্টেম স্বয়ংক্রিয়ভাবে ব্যালেন্স ফেরত দেয়।</span></div></div>
+        <div class="step"><span class="n">Q</span><div><b>সাপোর্ট অ্যাডমিন</b><br><span class="small muted">Telegram: <b class="cyan">@MRMOMIN112</b> · bKash Personal: <b class="gold mono" id="faqBkash">01788678736</b></span></div></div>
+      </div>
+      <button class="btn small" id="faqTelegramBtn" type="button" style="margin-top:14px">Close</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
+  <!-- Firebase Integration (momin-8c858) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAnalytics, isSupported as analyticsSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
@@ -781,7 +1382,6 @@
       let unsub = () => {};
       let timer = null;
       try {
-        // Check if command already finished (idempotency recovery)
         const existing = await getDoc(ref).catch(() => null);
         if (existing && existing.exists()) {
           const ed = existing.data() || {};
@@ -838,13 +1438,14 @@
     window.MRBFirebase.sendCommand = sendCommand;
   </script>
 
+  <!-- Main App Logic -->
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       try {
         tg.ready(); tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor('#05070f');
-        if (tg.setBackgroundColor) tg.setBackgroundColor('#05070f');
+        if (tg.setHeaderColor) tg.setHeaderColor('#07050f');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#07050f');
       } catch (e) {}
     }
 
@@ -856,11 +1457,11 @@
       } catch (e) {}
     }
 
-    // ===================== CONFIG =====================
-    const DEFAULT_API_BASE = ""; // Set your public HTTPS backend URL here if running on GitHub Pages
+    // ===================== CONFIG & AUTH =====================
+    const DEFAULT_API_BASE = "";
     const qs = new URLSearchParams(location.search);
-    const tgUserId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
-      ? String(tg.initDataUnsafe.user.id) : '';
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    const tgUserId = (tgUser && tgUser.id) ? String(tgUser.id) : '';
     const uid = (qs.get('uid') || tgUserId || '').trim();
     const token = (qs.get('token') || '').trim();
     const snapParam = (qs.get('snap') || '').trim();
@@ -880,7 +1481,7 @@
 
     function apiCandidates(path) {
       const out = [];
-      const push = (u) => { if (!u) return; if (!out.includes(u)) out.push(u); };
+      const push = (u) => { if (u && !out.includes(u)) out.push(u); };
       const norm = (b) => (b || '').replace(/\/$/, '');
       const bases = [];
       const pushBase = (b) => { b = norm(b); if (b && !bases.includes(b)) bases.push(b); };
@@ -923,15 +1524,12 @@
             url += (url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(token);
           }
         }
-        if (initData) {
-          headers['X-TG-INIT-DATA'] = initData;
-        }
+        if (initData) headers['X-TG-INIT-DATA'] = initData;
         try {
           const res = await fetchWithTimeout(url, Object.assign({}, opts, { headers }), opts.timeoutMs || 12000);
           if (res) return res;
         } catch (e) {
           lastErr = e;
-          continue;
         }
       }
       throw lastErr || new Error('Network unavailable');
@@ -946,43 +1544,48 @@
       return '$' + n.toFixed(2);
     };
     const fmtBdt = (n) => '৳' + num(n).toFixed(2);
-    const fmtInt = (n) => num(n).toLocaleString('en-US');
+    const fmtInt = (n) => Math.max(0, Math.round(num(n))).toLocaleString('en-US');
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    const toBnDigits = (v) => String(v).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+    const fmtBnInt = (n) => toBnDigits(Math.max(0, Math.round(num(n))));
 
     const CAT = {
-      views:     { label: 'Views',     color: '#5aa2ff' },
-      likes:     { label: 'Likes',     color: '#fb7185' },
-      followers: { label: 'Followers', color: '#a78bfa' },
-      shares:    { label: 'Shares',    color: '#34d399' },
-      favorites: { label: 'Favorites', color: '#f4c56a' },
-      comments:  { label: 'Comments',  color: '#22d3ee' }
+      views:     { label: 'Views',     bn: 'ভিউ',      color: '#22d3ee' },
+      likes:     { label: 'Likes',     bn: 'লাইক',     color: '#ec4899' },
+      followers: { label: 'Followers', bn: 'ফলোয়ার',   color: '#a855f7' },
+      shares:    { label: 'Shares',    bn: 'শেয়ার',    color: '#34d399' },
+      favorites: { label: 'Favorites', bn: 'ফেভারিট',  color: '#fbbf24' },
+      comments:  { label: 'Comments',  bn: 'কমেন্ট',   color: '#38bdf8' }
     };
 
     const FALLBACK_SERVICES = [
-      { id:18616, name:'TikTok Views (Fast/Cheap)', category:'views', vip_only:false, rate_usd:0.0049, min:100, max:1250, panel_max:200000000, emoji:'👁️' },
-      { id:20798, name:'TikTok Views', category:'views', vip_only:false, rate_usd:0.008, min:100, max:1250, panel_max:2000000000, emoji:'👁️' },
-      { id:24048, name:'TikTok Likes (Standard)', category:'likes', vip_only:false, rate_usd:0.041, min:50, max:1250, panel_max:5000000, emoji:'❤️' },
-      { id:24051, name:'TikTok Likes (Standard 2)', category:'likes', vip_only:false, rate_usd:0.047, min:50, max:1250, panel_max:5000000, emoji:'💙' },
-      { id:24025, name:'TikTok Views (VIP Refill)', category:'views', vip_only:true, rate_usd:0.034, min:100, max:1250, panel_max:2147483647, emoji:'👑' },
-      { id:24037, name:'TikTok Likes (VIP Fast)', category:'likes', vip_only:true, rate_usd:0.13, min:50, max:1250, panel_max:1000000, emoji:'⚡' },
-      { id:24049, name:'TikTok Likes (VIP Refill)', category:'likes', vip_only:true, rate_usd:0.043, min:50, max:1250, panel_max:5000000, emoji:'💎' },
-      { id:24050, name:'TikTok Likes (VIP Premium)', category:'likes', vip_only:true, rate_usd:0.044, min:50, max:1250, panel_max:5000000, emoji:'🌟' },
-      { id:24052, name:'TikTok Likes (VIP Super Refill)', category:'likes', vip_only:true, rate_usd:0.049, min:50, max:1250, panel_max:5000000, emoji:'🔥' },
-      { id:23467, name:'TikTok Followers (Tier 1 Economy)', category:'followers', vip_only:true, rate_usd:0.77, min:10, max:1250, panel_max:10000000, emoji:'👥' },
-      { id:24717, name:'TikTok Followers (Tier 2 +Refill)', category:'followers', vip_only:true, rate_usd:1.07, min:10, max:1250, panel_max:1000000, emoji:'👥' },
-      { id:24721, name:'TikTok Followers (Tier 3 30-Day Refill)', category:'followers', vip_only:true, rate_usd:1.36, min:10, max:1250, panel_max:1000000, emoji:'🌟' },
-      { id:24034, name:'TikTok Followers (Tier 4 Premium)', category:'followers', vip_only:true, rate_usd:2.09, min:10, max:1250, panel_max:10000000, emoji:'💎' },
-      { id:24290, name:'TikTok Followers (Tier 5 Smart Value)', category:'followers', vip_only:true, rate_usd:2.19, min:10, max:1250, panel_max:1000000, emoji:'🚀' },
-      { id:16919, name:'TikTok Followers (Tier 6 Instant)', category:'followers', vip_only:true, rate_usd:5.5, min:10, max:1000, panel_max:1000, emoji:'⚡' },
-      { id:15741, name:'TikTok Shares (VIP)', category:'shares', vip_only:true, rate_usd:0.02, min:10, max:1250, panel_max:2000000000, emoji:'🔁' },
-      { id:21676, name:'TikTok Favorites / Saves (VIP)', category:'favorites', vip_only:true, rate_usd:0.02, min:10, max:1250, panel_max:1000000000, emoji:'🔖' },
-      { id:7721, name:'TikTok Comments (VIP Random 1000)', category:'comments', vip_only:true, rate_usd:0.33, min:1000, max:1000, panel_max:1000, emoji:'💬' }
+      { id:18616, name:'TikTok Views (Fast/Cheap)', category:'views', vip_only:false, rate_usd:0.0012, min:100, max:1250, panel_max:10000000, emoji:'👁️' },
+      { id:20798, name:'TikTok Views', category:'views', vip_only:false, rate_usd:0.0080, min:100, max:1250, panel_max:500000000, emoji:'👁️' },
+      { id:24048, name:'TikTok Likes (Standard)', category:'likes', vip_only:false, rate_usd:0.0480, min:10, max:1250, panel_max:500000, emoji:'❤️' },
+      { id:24051, name:'TikTok Likes (Standard 2)', category:'likes', vip_only:false, rate_usd:0.0138, min:10, max:1250, panel_max:500000, emoji:'💙' },
+      { id:24025, name:'TikTok Views (VIP Refill)', category:'views', vip_only:true, rate_usd:0.0100, min:100, max:1250, panel_max:10000000, emoji:'👑' },
+      { id:24037, name:'TikTok Likes (VIP Fast)', category:'likes', vip_only:true, rate_usd:0.2700, min:10, max:1250, panel_max:500000, emoji:'⚡' },
+      { id:24049, name:'TikTok Likes (VIP Refill)', category:'likes', vip_only:true, rate_usd:0.0800, min:10, max:1250, panel_max:500000, emoji:'💎' },
+      { id:24050, name:'TikTok Likes (VIP Premium)', category:'likes', vip_only:true, rate_usd:0.1200, min:10, max:1250, panel_max:500000, emoji:'🌟' },
+      { id:24052, name:'TikTok Likes (VIP Super Refill)', category:'likes', vip_only:true, rate_usd:0.1600, min:10, max:1250, panel_max:500000, emoji:'🔥' },
+      { id:23467, name:'TikTok Followers (Tier 1 Economy)', category:'followers', vip_only:true, rate_usd:0.7700, min:10, max:1250, panel_max:10000000, emoji:'👥' },
+      { id:24717, name:'TikTok Followers (Tier 2 +Refill)', category:'followers', vip_only:true, rate_usd:1.0700, min:10, max:1250, panel_max:1000000, emoji:'👥' },
+      { id:24721, name:'TikTok Followers (Tier 3 30-Day Refill)', category:'followers', vip_only:true, rate_usd:1.3600, min:10, max:1250, panel_max:1000000, emoji:'🌟' },
+      { id:24034, name:'TikTok Followers (Tier 4 Premium)', category:'followers', vip_only:true, rate_usd:2.0900, min:10, max:1250, panel_max:10000000, emoji:'💎' },
+      { id:24290, name:'TikTok Followers (Tier 5 Smart Value)', category:'followers', vip_only:true, rate_usd:2.1900, min:10, max:1250, panel_max:1000000, emoji:'🚀' },
+      { id:16919, name:'TikTok Followers (Tier 6 Instant)', category:'followers', vip_only:true, rate_usd:5.5000, min:10, max:1000, panel_max:1000, emoji:'⚡' },
+      { id:15741, name:'TikTok Shares (VIP)', category:'shares', vip_only:true, rate_usd:0.0200, min:10, max:1250, panel_max:2000000000, emoji:'🔁' },
+      { id:21676, name:'TikTok Favorites / Saves (VIP)', category:'favorites', vip_only:true, rate_usd:0.0200, min:10, max:1250, panel_max:1000000000, emoji:'🔖' },
+      { id:7721,  name:'TikTok Comments (VIP Random 1000)', category:'comments', vip_only:true, rate_usd:0.3300, min:1000, max:1000, panel_max:1000, emoji:'💬' }
     ];
 
     const state = {
       me: {},
       keys: [],
-      services: [],
+      services: FALLBACK_SERVICES,
       orders: [],
+      transactions: [],
+      notifications: [],
       selected: null,
       filter: 'all',
       query: '',
@@ -993,10 +1596,59 @@
       activeTab: 'shop',
       placing: false,
       keyBusy: false,
+      depBusy: false,
       loaded: false,
       lastSyncTs: 0,
       syncSource: 'Syncing'
     };
+
+    const NOTIF_STORAGE_KEY = 'mrboost_notifs_v2';
+    function loadSavedNotifs() {
+      try {
+        const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr) && arr.length) return arr.slice(0, 25);
+      } catch (e) {}
+      return [
+        { id: 'n_welcome', title: 'Cyber-VIP Panel Ready', body: 'Balance, API keys, and order limits sync automatically with Telegram Bot & Firebase.', ts: Math.floor(Date.now() / 1000), read: false }
+      ];
+    }
+    state.notifications = loadSavedNotifs();
+
+    function pushNotif(title, body) {
+      const list = state.notifications || [];
+      list.unshift({ id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), title, body, ts: Math.floor(Date.now() / 1000), read: false });
+      state.notifications = list.slice(0, 25);
+      try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(state.notifications)); } catch (e) {}
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const list = state.notifications || [];
+      const unread = list.filter(n => !n.read).length;
+      const badge = $('notifBadge');
+      if (badge) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.toggle('hidden', unread <= 0);
+      }
+      const root = $('notifList');
+      if (!root) return;
+      if (!list.length) {
+        root.innerHTML = '<div class="empty-box" style="padding:20px">No notifications yet.</div>';
+        return;
+      }
+      root.innerHTML = list.map(n => {
+        const dt = new Date(num(n.ts) * 1000);
+        const timeStr = isNaN(dt.getTime()) ? '' : dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return '<div class="order-card" style="padding:11px;' + (n.read ? 'opacity:.74;' : 'border-color:rgba(34,211,238,.4);') + '">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
+          + '<b style="font-size:12.5px;color:#fff">' + esc(n.title) + '</b>'
+          + '<span class="mono" style="font-size:10px;color:var(--muted)">' + esc(timeStr) + '</span>'
+          + '</div>'
+          + '<div class="small muted" style="line-height:1.45">' + esc(n.body) + '</div>'
+          + '</div>';
+      }).join('');
+    }
 
     let toastTimer = null;
     function toast(msg, type = 'warn', ms = 3200) {
@@ -1020,20 +1672,28 @@
 
     function setMode(mode, text) {
       const el = $('modePill');
+      if (!el) return;
       const m = String(mode || 'online').toLowerCase();
-      const good = m.includes('online') || m.includes('active') || m.includes('firebase') || m.includes('live');
-      el.className = 'mode-pill ' + (good ? 'good' : 'warn');
-      el.textContent = text || (good ? 'Online' : m.replace(/_/g, ' '));
+      const good = m.includes('online') || m.includes('active') || m.includes('firebase') || m.includes('live') || m.includes('bot');
+      el.className = 'sync-status ' + (good ? '' : 'warn');
+      el.innerHTML = '<span class="sync-dot"></span><span>' + esc(text || (good ? 'Online' : m.replace(/_/g, ' '))) + '</span>';
     }
 
     function accentFor(svc) {
       const c = CAT[(svc.category || '').toLowerCase()];
-      return (c && c.color) || '#5aa2ff';
+      return (c && c.color) || '#8b5cf6';
     }
-
     function catLabel(svc) {
       const c = CAT[(svc.category || '').toLowerCase()];
       return (c && c.label) || (svc.category || 'Service');
+    }
+    function catBn(svc) {
+      const c = CAT[(svc.category || '').toLowerCase()];
+      return (c && c.bn) || 'আইটেম';
+    }
+    function hasRealBalance() {
+      const me = state.me || {};
+      return me.balance !== null && me.balance !== undefined && me.balance !== '' && Number.isFinite(Number(me.balance));
     }
 
     function matches(svc) {
@@ -1047,14 +1707,13 @@
       if (f === 'standard') return !svc.vip_only;
       if (f === 'vip' || f === 'viplocked') return !!svc.vip_only;
       if (f === 'engagement') return ['shares', 'favorites', 'comments'].includes((svc.category || '').toLowerCase());
-      if (f === 'orders') return false;
       return (svc.category || '').toLowerCase() === f;
     }
 
     function renderServices() {
       const root = $('servicesGrid');
-      const list = state.services.filter(matches);
-      $('shopCount').textContent = list.length + (list.length === 1 ? ' app' : ' apps');
+      const list = (state.services || []).filter(matches);
+      $('shopCount').textContent = list.length + (list.length === 1 ? ' service' : ' services');
       if (!list.length) {
         root.innerHTML = '';
         $('emptyServices').classList.remove('hidden');
@@ -1064,23 +1723,27 @@
       const vip = !!(state.me && state.me.vip);
       root.innerHTML = list.map(svc => {
         const locked = !!svc.vip_only && !vip;
-        const badge = svc.vip_only ? '<span class="tile-badge vip">VIP</span>' : '<span class="tile-badge std">STD</span>';
-        const minCost = (num(svc.min) / 1000) * num(svc.rate_usd);
-        const maxTxt = num(svc.max) > 0 ? fmtInt(svc.max) : '—';
-        return '<button class="app-tile' + (locked ? ' locked' : '') + '" type="button" data-sid="' + num(svc.id) + '" style="--a:' + accentFor(svc) + '">'
-          + '<div class="tile-top"><span class="tile-icon" style="--a:' + accentFor(svc) + '">' + esc(svc.emoji || '🎯') + '</span>' + badge + '</div>'
-          + '<div class="tile-name">' + esc(svc.name || ('Service ' + svc.id)) + '</div>'
-          + '<div class="tile-sub">#' + num(svc.id) + ' · ' + esc(catLabel(svc)) + '</div>'
-          + '<div class="tile-foot"><b>' + fmtUsd(num(svc.rate_usd)) + '</b><span>/1k</span></div>'
-          + '<div class="tile-min">Min ' + fmtInt(svc.min) + ' · Max ' + maxTxt + ' · from ' + fmtBdt(minCost * state.rate) + '</div>'
-          + (locked ? '<div class="lockline">🔒 VIP — ADMIN APPROVAL REQUIRED</div>' : '')
-          + '</button>';
+        const isFast = !svc.vip_only && String(svc.name || '').toLowerCase().includes('fast');
+        const tagClass = svc.vip_only ? 'vip' : (isFast ? 'fast' : 'std');
+        const tagText = svc.vip_only ? (locked ? 'VIP LOCKED' : 'VIP') : (isFast ? 'FAST' : 'STD');
+        const minQ = Math.max(1, num(svc.min) || 1);
+        const maxQ = num(svc.max);
+        const minCostUsd = (minQ / 1000) * num(svc.rate_usd);
+        const maxTxt = maxQ > 0 ? fmtInt(maxQ) : 'Unlimited';
+        const ctaText = locked ? 'Unlock / View →' : 'Order Now →';
+        return '<article class="svc-card' + (locked ? ' locked' : '') + '" data-sid="' + num(svc.id) + '" style="--a:' + accentFor(svc) + '">'
+          + '<div class="svc-top"><span class="svc-icon" style="--a:' + accentFor(svc) + '">' + esc(svc.emoji || '🎯') + '</span>'
+          + '<span class="svc-tag ' + tagClass + '">' + tagText + '</span></div>'
+          + '<h3 class="svc-name">' + esc(svc.name || ('Service ' + svc.id)) + '</h3>'
+          + '<div class="svc-meta mono">#' + num(svc.id) + ' · ' + esc(catLabel(svc)) + '</div>'
+          + '<div class="svc-price-row"><div class="svc-price num">' + fmtUsd(num(svc.rate_usd)) + ' <small>/ 1k</small></div><div class="svc-bdt num">' + fmtBdt(num(svc.rate_usd) * state.rate) + '</div></div>'
+          + '<div class="svc-limits num">'
+          + '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="flex:none;color:var(--cyan)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+          + '<span>Min ' + fmtInt(minQ) + ' • Max ' + maxTxt + ' • from ' + fmtUsd(minCostUsd) + '</span>'
+          + '</div>'
+          + '<button class="svc-cta" type="button" data-sid="' + num(svc.id) + '">' + ctaText + '</button>'
+          + '</article>';
       }).join('');
-    }
-
-    function hasRealBalance() {
-      const me = state.me || {};
-      return me.balance !== null && me.balance !== undefined && me.balance !== '' && Number.isFinite(Number(me.balance));
     }
 
     function renderHero() {
@@ -1088,27 +1751,42 @@
       const has = hasRealBalance();
       const bal = has ? num(me.balance) : 0;
       $('heroBalance').textContent = has ? fmtUsd(bal) : '—';
-      $('heroBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Connect API key or open from bot';
+      $('heroBalanceBdt').textContent = has ? (fmtBdt(bal * state.rate) + '  ·  Real Firebase Balance') : 'Connect API key or open from bot';
       $('heroRate').textContent = state.rate;
+
+      const totalCount = (state.services || []).length || 18;
+      const unlockedCount = me.vip ? totalCount : (state.services || []).filter(s => !s.vip_only).length;
+      const pct = totalCount > 0 ? Math.max(12, Math.round((unlockedCount / totalCount) * 100)) : 25;
+      $('vipProgressBar').style.width = pct + '%';
+      $('vipPerkLabel').textContent = me.vip
+        ? ('VIP Tier Active • All ' + totalCount + ' Services Unlocked')
+        : (unlockedCount + ' Standard Active • ' + Math.max(0, totalCount - unlockedCount) + ' VIP Services Available');
+
       const chip = $('heroVip');
-      chip.textContent = me.vip ? '💎 VIP ACTIVE' : 'VIP LOCKED';
-      chip.className = 'vip-chip' + (me.vip ? ' on' : '');
+      chip.textContent = me.vip ? '👑 VIP ACTIVE' : '🔒 VIP LOCKED';
+      chip.className = 'vip-tier-badge' + (me.vip ? ' on' : '');
+
       const cd = $('heroCooldown');
-      cd.textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) + ' left' : 'Ready';
-      cd.parentElement.classList.toggle('hot', state.cooldownLeft > 0);
+      cd.textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) : 'Ready';
+
       const keyBtn = $('heroKeyBtn');
       const keyStatus = $('heroKeyStatus');
       if (keyBtn && keyStatus) {
         if (me.has_api_key) {
-          keyStatus.textContent = me.api_key_masked ? ('Key ' + me.api_key_masked) : 'Key Connected';
-          keyBtn.classList.add('ok');
+          keyStatus.textContent = me.api_key_masked ? ('API ' + me.api_key_masked + ' • Deposit') : 'Key Connected • Deposit';
           keyBtn.classList.remove('hot');
         } else {
-          keyStatus.textContent = 'Connect API Key';
-          keyBtn.classList.remove('ok');
-          keyBtn.classList.add('hot');
+          keyStatus.textContent = 'Connect API / Deposit';
+          keyBtn.classList.add('glow');
         }
       }
+
+      const dName = $('drawerUserName');
+      const dId = $('drawerUserId');
+      const dBal = $('drawerUserBal');
+      if (dName) dName.textContent = me.full_name || (me.username ? '@' + me.username : '') || (tgUser && tgUser.first_name) || 'Telegram User';
+      if (dId) dId.textContent = 'UID: ' + (uid || me.id || 'Not Linked');
+      if (dBal) dBal.textContent = has ? (fmtUsd(bal) + ' (' + fmtBdt(bal * state.rate) + ')') : '—';
     }
 
     function renderKeysManager() {
@@ -1119,10 +1797,10 @@
       const banner = $('activeKeyBanner');
       if (me.has_api_key) {
         banner.className = 'notice good';
-        banner.innerHTML = '🟢 Active Key: <span class="mono"><b>' + esc(me.api_key_masked || 'Connected') + '</b></span> · Real balance: <b>' + fmtUsd(num(me.balance)) + '</b> (' + fmtBdt(num(me.balance) * state.rate) + ')';
+        banner.innerHTML = '🟢 Active Key: <span class="mono"><b>' + esc(me.api_key_masked || 'Connected') + '</b></span> · Real balance: <b class="num">' + fmtUsd(num(me.balance)) + '</b> (' + fmtBdt(num(me.balance) * state.rate) + ')';
       } else {
         banner.className = 'notice warn';
-        banner.textContent = '🔑 No active API key connected. Paste your key below to connect and sync with the bot.';
+        banner.textContent = '🔑 No active API key connected. Paste your key below to connect and sync with Telegram bot.';
       }
       const root = $('keysList');
       if (!keys.length) {
@@ -1138,15 +1816,58 @@
         return '<div class="key-item' + (isActive ? ' active' : '') + '">'
           + '<div class="key-item-top">'
           + '<div><b>' + (isActive ? '🟢 ACTIVE' : '⚪ RESERVE #' + (idx + 1)) + '</b> · <span class="mono">' + esc(k.masked || '••••') + '</span></div>'
-          + '<span class="status ' + (isActive ? 's-done' : 's-pending') + '">' + esc(st) + '</span>'
+          + '<span class="status-pill ' + (isActive ? 'st-done' : 'st-pending') + '">' + esc(st) + '</span>'
           + '</div>'
-          + '<div class="key-item-meta">'
-          + '<span>💰 <b>' + fmtUsd(bal) + '</b> (' + fmtBdt(bal * state.rate) + ')</span>'
+          + '<div class="small muted num" style="display:flex;gap:10px;flex-wrap:wrap">'
+          + '<span>Balance: <b style="color:#fff">' + fmtUsd(bal) + '</b> (' + fmtBdt(bal * state.rate) + ')</span>'
           + '<span class="' + stColor + '">· ' + esc(k.source === 'vault' ? 'Vault Key' : 'Personal Key') + '</span>'
           + '</div>'
           + '<div class="key-actions">'
-          + (isActive ? '' : '<button class="ghost-btn good" type="button" data-activate-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>⚡ Set Active</button>')
-          + '<button class="ghost-btn danger" type="button" data-remove-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>🗑 Remove</button>'
+          + (isActive ? '' : '<button class="ghost-btn good" type="button" data-activate-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>Set Active</button>')
+          + '<button class="ghost-btn danger" type="button" data-remove-key="' + kid + '"' + (state.keyBusy ? ' disabled' : '') + '>Remove</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    function renderTransactions() {
+      const root = $('txList');
+      let list = Array.isArray(state.transactions) ? state.transactions.slice() : [];
+      if (!list.length && Array.isArray(state.orders) && state.orders.length) {
+        list = state.orders.map(o => ({
+          id: 'ORD-' + o.id,
+          kind: 'order',
+          title: o.service_name || ('Service #' + o.service_id),
+          subtitle: 'Order #' + (o.api_order_id || o.id) + ' • Qty ' + fmtInt(o.quantity),
+          amount_usd: -Math.abs(orderUsd(o)),
+          amount_bdt: -Math.abs(orderBdt(o)),
+          balance_after: o.balance_after,
+          status: o.status || 'Pending',
+          created_at: o.created_at || 0
+        }));
+      }
+      $('txCount').textContent = list.length + (list.length === 1 ? ' entry' : ' entries');
+      if (!list.length) {
+        root.innerHTML = '<div class="empty-box" style="padding:20px">No transactions recorded yet.</div>';
+        return;
+      }
+      root.innerHTML = list.slice(0, 25).map(tx => {
+        const amt = num(tx.amount_usd);
+        const bdt = num(tx.amount_bdt) || (amt * state.rate);
+        const isPos = amt > 0;
+        const sign = isPos ? '+' : '';
+        const cls = isPos ? 'green' : 'red';
+        const remTxt = (tx.balance_after !== null && tx.balance_after !== undefined && Number.isFinite(Number(tx.balance_after)))
+          ? (' · After: ' + fmtUsd(tx.balance_after))
+          : '';
+        return '<div class="tx-row">'
+          + '<div class="tx-left">'
+          + '<div class="tx-title">' + esc(tx.title || 'Transaction') + '</div>'
+          + '<div class="tx-sub mono">' + esc(tx.subtitle || tx.id || '') + ' · ' + esc(tx.status || '') + esc(remTxt) + '</div>'
+          + '</div>'
+          + '<div class="tx-right">'
+          + '<div class="tx-amt num ' + cls + '">' + sign + fmtUsd(amt) + '</div>'
+          + '<div class="small muted num">' + sign + fmtBdt(bdt) + '</div>'
           + '</div>'
           + '</div>';
       }).join('');
@@ -1160,146 +1881,274 @@
       $('walletBalanceBdt').textContent = has ? fmtBdt(bal * state.rate) : 'Connect key or open from bot';
       $('walletVip').textContent = me.vip ? 'ACTIVE' : 'LOCKED';
       $('walletVip').className = 'v ' + (me.vip ? 'green' : 'red');
+      const wBadge = $('walletVipBadge');
+      if (wBadge) {
+        wBadge.textContent = me.vip ? '👑 VIP ACTIVE' : '🔒 VIP LOCKED';
+        wBadge.className = 'vip-tier-badge' + (me.vip ? ' on' : '');
+      }
       $('walletCooldown').textContent = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) : 'Ready';
       $('walletRate').textContent = '$1 = ' + state.rate;
       $('walletBkash').textContent = state.bkash;
+      $('faqBkash').textContent = state.bkash;
       $('walletPayRate').textContent = '$1 = ' + state.rate + ' BDT';
       const srcEl = $('walletSyncSource');
       if (srcEl) srcEl.textContent = state.syncSource || 'Live';
       renderKeysManager();
+      renderTransactions();
     }
 
     function statusClass(st) {
       st = String(st || '').toLowerCase();
-      if (['complete', 'completed', 'partial', 'refilled', 'success', 'done'].some(x => st.includes(x))) return 's-done';
-      if (['cancel', 'fail', 'error', 'refund', 'dead'].some(x => st.includes(x))) return 's-fail';
-      return 's-pending';
+      if (['complete', 'completed', 'partial', 'refilled', 'success', 'done'].some(x => st.includes(x))) return 'st-done';
+      if (['progress', 'processing'].some(x => st.includes(x))) return 'st-progress';
+      if (['cancel', 'fail', 'error', 'refund', 'dead'].some(x => st.includes(x))) return 'st-fail';
+      return 'st-pending';
     }
-
     function orderUsd(o) { return num(o.charge_usd) || (num(o.quantity) / 1000) * num(o.rate_usd); }
-    function orderBdt(o) {
-      const stored = num(o.charge_bdt);
-      if (stored > 0) return stored;
-      return orderUsd(o) * state.rate;
-    }
+    function orderBdt(o) { const s = num(o.charge_bdt); return s > 0 ? s : orderUsd(o) * state.rate; }
 
     function renderOrders() {
       const root = $('ordersList');
       const list = state.orders || [];
-      $('ordersCount').textContent = list.length;
+      $('ordersCount').textContent = list.length + (list.length === 1 ? ' order' : ' orders');
       if (!list.length) {
         root.innerHTML = '<div class="empty-box">No orders yet. Place your first order from the Shop tab.</div>';
         return;
       }
-      root.innerHTML = list.slice(0, 12).map(o => {
+      root.innerHTML = list.slice(0, 20).map(o => {
         const sid = num(o.service_id);
-        const title = o.service_name || ('Service ' + sid);
+        const title = o.service_name || ('Service #' + sid);
         const svcMeta = state.services.find(s => num(s.id) === sid) || {};
         const category = o.category || svcMeta.category || '';
         const refunded = String(o.refunded || '').toLowerCase() === 'yes';
+        const statusLabel = refunded ? 'Refunded' : (o.status || 'Pending');
         const link = String(o.link || '');
-        const shortLink = link ? 'TikTok ভিডিও সেভ আছে (hidden)' : '';
-        return '<div class="order">'
-          + '<div class="order-top"><div class="order-title">#' + esc(o.id) + ' · ' + esc(title) + '<small>' + esc(catLabel({ category: category })) + '</small></div>'
-          + '<span class="status ' + statusClass(o.status) + '">' + esc(o.status || 'Pending') + '</span></div>'
-          + '<div class="order-meta">Qty ' + fmtInt(o.quantity) + ' · ' + fmtUsd(orderUsd(o)) + ' (' + fmtBdt(orderBdt(o)) + ')' + (refunded ? ' · <span class="green">Refunded</span>' : '') + '<br><span class="mono">' + esc(shortLink || '—') + '</span></div>'
+        const hasRem = o.balance_after !== null && o.balance_after !== undefined && Number.isFinite(Number(o.balance_after));
+        const remDisplay = hasRem ? fmtUsd(o.balance_after) : 'Synced';
+        return '<div class="order-card">'
+          + '<div class="order-top">'
+          + '<div class="order-title">#' + esc(o.id) + (o.api_order_id ? ' <span class="mono small muted">(API #' + esc(o.api_order_id) + ')</span>' : '') + ' · ' + esc(title)
+          + '<small>' + esc(catLabel({ category })) + (o.source ? ' · via ' + esc(o.source) : '') + '</small></div>'
+          + '<span class="status-pill ' + statusClass(statusLabel) + '">' + esc(statusLabel) + '</span>'
+          + '</div>'
+          + '<div class="order-stats num">'
+          + '<div><div class="k">Quantity</div><div class="v">' + fmtInt(o.quantity) + '</div></div>'
+          + '<div><div class="k">Deducted</div><div class="v red">-' + fmtUsd(orderUsd(o)) + '</div></div>'
+          + '<div><div class="k">After Bal</div><div class="v cyan">' + esc(remDisplay) + '</div></div>'
+          + '</div>'
+          + '<div class="order-link-row mono">Link: ' + esc(link ? link : '—') + '</div>'
           + '<div class="order-actions">'
-          + '<button class="ghost-btn" type="button" data-check="' + esc(o.id) + '">Check Status</button>'
+          + '<button class="ghost-btn" type="button" data-check="' + esc(o.id) + '">Live Status</button>'
           + '<button class="ghost-btn gold" type="button" data-reorder="' + num(o.id) + '">Re-order</button>'
           + '</div></div>';
       }).join('');
+    }
+
+    function maxAffordableFor(svc) {
+      if (!svc) return 0;
+      const rateUsd = num(svc.rate_usd);
+      const max = num(svc.max);
+      const bal = hasRealBalance() ? num(state.me && state.me.balance) : 0;
+      if (bal <= 0 || rateUsd <= 0) return 0;
+      const raw = Math.floor((bal / rateUsd) * 1000);
+      return max > 0 ? Math.min(max, raw) : raw;
     }
 
     function quickValues(svc) {
       if (!svc) return [];
       const min = Math.max(1, num(svc.min) || 1);
       const max = num(svc.max);
-      const base = [min, min * 2, min * 5, min * 10, min * 20, 1000, 5000, 10000];
-      const out = [];
-      base.forEach(v => {
-        v = Math.max(1, Math.round(v));
-        if (v < min) return;
-        if (max > 0 && v > max) return;
-        if (!out.includes(v)) out.push(v);
-      });
-      return out.slice(0, 6);
+      const aff = maxAffordableFor(svc);
+      const items = [];
+      const add = (val, label) => {
+        val = Math.max(1, Math.round(val));
+        if (val < min) return;
+        if (max > 0 && val > max) return;
+        if (!items.some(x => x.val === val)) items.push({ val, label });
+      };
+      add(min, 'Min (' + fmtInt(min) + ')');
+      if (500 >= min && (max <= 0 || 500 <= max)) add(500, '500');
+      if (max > 0) add(max, 'Max (' + fmtInt(max) + ')');
+      if (aff >= min) add(aff, 'Max Affordable (' + fmtInt(aff) + ')');
+      if (items.length < 3) {
+        [min * 2, min * 5, 1000].forEach(v => add(v, fmtInt(v)));
+      }
+      return items.slice(0, 5);
     }
 
     function renderQuick(svc) {
       const box = $('quickQty');
+      const cur = Math.max(0, parseInt($('qty').value || '0', 10) || 0);
       const vals = quickValues(svc);
-      box.innerHTML = vals.map(v => '<button type="button" data-qty="' + v + '">' + fmtInt(v) + '</button>').join('');
+      box.innerHTML = vals.map(it =>
+        '<button type="button" data-qty="' + it.val + '" class="' + (cur === it.val ? 'active' : '') + '">' + esc(it.label) + '</button>'
+      ).join('');
     }
 
     function syncCooldownUI() {
       const txt = state.cooldownLeft > 0 ? cooldownText(state.cooldownLeft) : 'Ready';
       const hc = $('heroCooldown');
-      if (hc) {
-        hc.textContent = state.cooldownLeft > 0 ? txt + ' left' : 'Ready';
-        hc.parentElement.classList.toggle('hot', state.cooldownLeft > 0);
-      }
+      if (hc) hc.textContent = state.cooldownLeft > 0 ? (txt + ' left') : 'Ready';
       const wc = $('walletCooldown');
       if (wc) wc.textContent = txt;
     }
 
     function evaluate() {
       const svc = state.selected;
-      const qty = Math.max(0, parseInt($('qty').value || '0', 10) || 0);
+      const qtyRaw = String($('qty').value || '').trim();
+      const qty = Math.max(0, parseInt(qtyRaw || '0', 10) || 0);
+      const linkVal = String($('link').value || '').trim();
+
       if (!svc) {
-        return { ok: false, type: 'warn', msg: 'Select a service to start.', usd: 0, bdt: 0, qty };
+        return { ok: false, type: 'warn', msg: 'Select a service to start.', usd: 0, bdt: 0, qty, curBal: 0, remBal: 0, maxPossible: 0, showWalletBtn: false };
       }
+
       const rateUsd = num(svc.rate_usd);
-      const min = num(svc.min) || 1;
+      const min = Math.max(1, num(svc.min) || 1);
       const max = num(svc.max);
+      const hasBal = hasRealBalance();
+      const curBal = hasBal ? num(state.me && state.me.balance) : 0;
+      const maxPossible = maxAffordableFor(svc);
       const cost = (qty / 1000) * rateUsd;
       const bdt = cost * state.rate;
-      const msgs = [];
-      let type = 'good';
+      const remBal = curBal - cost;
 
-      if (!qty) {
-        return { ok: false, type: 'warn', msg: 'Enter a quantity to see the total.', usd: 0, bdt: 0, qty };
+      if (!qtyRaw || qty <= 0) {
+        return {
+          ok: false, type: 'warn',
+          msg: 'অর্ডারের পরিমাণ (Quantity) লিখুন। সর্বনিম্ন ' + fmtBnInt(min) + (max > 0 ? (' এবং সর্বোচ্চ ' + fmtBnInt(max)) : '') + ' দিতে পারবেন।',
+          usd: 0, bdt: 0, qty: 0, curBal, remBal: curBal, maxPossible, showWalletBtn: false
+        };
       }
-      if (!hasRealBalance() || !(state.me && state.me.has_api_key)) {
-        return { ok: false, type: 'warn', msg: 'No active API key connected. Connect an API key in Wallet tab or Telegram bot first.', usd: cost, bdt, qty };
+
+      // Strict Max Limit Warning (Bengali + English)
+      if (max > 0 && qty > max) {
+        const unitBn = catBn(svc);
+        const bnMsg = 'এই সার্ভিসে সর্বোচ্চ ' + fmtBnInt(max) + ' এর বেশি ' + unitBn + ' নেওয়া যাবে না! ' + fmtBnInt(max) + ' বা তার কম পরিমাণ দিন।';
+        const enMsg = 'Maximum allowed for this service is ' + fmtInt(max) + '. Please enter ' + fmtInt(max) + ' or less.';
+        return {
+          ok: false, type: 'bad',
+          msg: bnMsg + ' (' + enMsg + ')',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: false
+        };
       }
-      if (qty < min) { msgs.push('Minimum quantity for this app is ' + fmtInt(min) + '. Please increase quantity.'); type = 'bad'; }
-      if (max > 0 && qty > max) { msgs.push('Maximum quantity for this app is ' + fmtInt(max) + '. Please reduce quantity.'); type = 'bad'; }
-      if (svc.vip_only && !(state.me && state.me.vip)) { msgs.push('This is a VIP app. Contact admin for VIP approval.'); type = 'bad'; }
-      if (cost > num(state.me && state.me.balance) + 1e-9) {
-        msgs.push('Insufficient balance. Need ' + fmtUsd(cost) + ' (' + fmtBdt(bdt) + '). Your balance: ' + fmtUsd(num(state.me.balance)) + '.');
-        type = 'bad';
+
+      // Strict Min Limit Warning (Bengali + English)
+      if (qty < min) {
+        const bnMsg = 'এই সার্ভিসে সর্বনিম্ন ' + fmtBnInt(min) + ' পরিমাণ দিতে হবে! ' + fmtBnInt(min) + ' বা তার বেশি দিন।';
+        const enMsg = 'Minimum required for this service is ' + fmtInt(min) + '. Please enter ' + fmtInt(min) + ' or more.';
+        return {
+          ok: false, type: 'bad',
+          msg: bnMsg + ' (' + enMsg + ')',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: false
+        };
       }
+
+      if (svc.vip_only && !(state.me && state.me.vip)) {
+        return {
+          ok: false, type: 'bad',
+          msg: 'এটি একটি VIP সার্ভিস। অর্ডার করতে অ্যাডমিনের কাছ থেকে VIP অনুমোদন নিন অথবা Wallet থেকে Top-Up অনুরোধ পাঠান। (VIP approval required.)',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: true
+        };
+      }
+
+      if (!hasBal || !(state.me && state.me.has_api_key)) {
+        return {
+          ok: false, type: 'bad',
+          msg: 'কোনো অ্যাক্টিভ API Key কানেক্ট করা নেই। Wallet থেকে আপনার API Key কানেক্ট করুন। (No active API key connected.)',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: true
+        };
+      }
+
+      if (cost > curBal + 1e-9) {
+        const shortUsd = Math.max(0, cost - curBal);
+        const shortBdt = shortUsd * state.rate;
+        return {
+          ok: false, type: 'bad',
+          msg: 'পর্যাপ্ত ব্যালেন্স নেই (Insufficient Balance) — আরও ' + fmtUsd(shortUsd) + ' (' + fmtBdt(shortBdt) + ') প্রয়োজন। বর্তমান ব্যালেন্স: ' + fmtUsd(curBal) + '।',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: true
+        };
+      }
+
+      if (!linkVal || !/^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(linkVal)) {
+        return {
+          ok: false, type: 'warn',
+          msg: 'সঠিক TikTok লিংক দিন (যেমন: https://www.tiktok.com/@user/video/...)।',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: false
+        };
+      }
+
       if (state.cooldownLeft > 0) {
-        msgs.push('Cooldown active: ' + cooldownText(state.cooldownLeft) + ' remaining.');
-        if (type !== 'bad') type = 'warn';
+        return {
+          ok: false, type: 'bad',
+          msg: 'অর্ডার কুলডাউন চালু আছে: ' + cooldownText(state.cooldownLeft) + ' বাকি আছে।',
+          usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: false
+        };
       }
-      if (!msgs.length) msgs.push('Ready. Live check & idempotency guard will run when placing order.');
-      return { ok: type !== 'bad', type, msg: msgs[0], usd: cost, bdt, qty };
+
+      return {
+        ok: true, type: 'good',
+        msg: 'সবকিছু সঠিক আছে। কনফার্ম করলে ব্যালেন্স থেকে ' + fmtUsd(cost) + ' (' + fmtBdt(bdt) + ') কেটে সাথে সাথে Firebase ও বটে সিঙ্ক হবে।',
+        usd: cost, bdt, qty, curBal, remBal, maxPossible, showWalletBtn: false
+      };
     }
 
     function updateCalc() {
       const svc = state.selected;
-      const qty = Math.max(0, parseInt($('qty').value || '0', 10) || 0);
+      const qtyInput = $('qty');
+      const qty = Math.max(0, parseInt(qtyInput.value || '0', 10) || 0);
       const rateUsd = svc ? num(svc.rate_usd) : 0;
-      const cost = (qty / 1000) * rateUsd;
+      const min = svc ? Math.max(1, num(svc.min) || 1) : 1;
+      const max = svc ? num(svc.max) : 0;
+      const v = evaluate();
+
+      if (svc) {
+        const maxTxt = max > 0 ? fmtInt(max) : '∞';
+        $('sheetMinMax').textContent = 'সর্বনিম্ন: ' + fmtInt(min) + ' | সর্বোচ্চ: ' + maxTxt;
+        $('sheetRate').textContent = fmtUsd(rateUsd) + ' / ' + fmtBdt(rateUsd * state.rate);
+        if (hasRealBalance() && state.me && state.me.has_api_key) {
+          $('sheetMaxPossibleText').textContent = 'আপনার ব্যালেন্স অনুযায়ী সর্বোচ্চ ' + fmtBnInt(v.maxPossible) + 'টি নিতে পারবেন';
+        } else {
+          $('sheetMaxPossibleText').textContent = 'ব্যালেন্স দেখতে Wallet থেকে API Key কানেক্ট করুন';
+        }
+        $('sheetMaxPossibleCap').textContent = 'Max Limit: ' + maxTxt;
+        $('qtyHint').textContent = 'Min ' + fmtInt(min) + ' · Max ' + maxTxt + ' · Max by balance: ' + fmtInt(v.maxPossible);
+      }
+
+      qtyInput.classList.toggle('invalid', Boolean(svc && qty > 0 && ((max > 0 && qty > max) || qty < min)));
+
+      $('calcRateTag').textContent = '$1 = ' + state.rate + ' BDT';
       $('calcService').textContent = svc ? ('#' + num(svc.id) + ' · ' + (svc.name || '')) : '—';
       $('calcQty').textContent = qty ? fmtInt(qty) : '—';
-      $('calcUsd').textContent = fmtUsd(cost);
-      $('calcBdt').textContent = fmtBdt(cost * state.rate);
-      if (svc) {
-        const maxTxt = num(svc.max) > 0 ? ' • Max ' + fmtInt(svc.max) : '';
-        $('qtyHint').textContent = 'Min ' + fmtInt(svc.min) + maxTxt + ' • Rate ' + fmtUsd(rateUsd) + ' / 1,000';
+      $('calcCurBal').textContent = hasRealBalance() ? (fmtUsd(v.curBal) + ' (' + fmtBdt(v.curBal * state.rate) + ')') : '—';
+      $('calcDeduct').textContent = '-' + fmtUsd(v.usd) + ' (-' + fmtBdt(v.bdt) + ')';
+
+      const remEl = $('calcRemaining');
+      if (!hasRealBalance()) {
+        remEl.textContent = '—';
+        remEl.className = 'r num';
+      } else if (v.remBal < -1e-9) {
+        remEl.textContent = '-' + fmtUsd(Math.abs(v.remBal)) + ' (Shortfall)';
+        remEl.className = 'r num short';
+      } else {
+        const safeRem = Math.max(0, v.remBal);
+        remEl.textContent = fmtUsd(safeRem) + ' (' + fmtBdt(safeRem * state.rate) + ')';
+        remEl.className = 'r num ok';
       }
-      const verdict = evaluate();
+
       const notice = $('sheetNotice');
-      notice.className = 'notice ' + verdict.type;
-      notice.textContent = verdict.msg;
+      notice.className = 'alert-inline ' + v.type;
+      $('sheetNoticeText').textContent = v.msg;
+      $('sheetAddBalBtn').classList.toggle('hidden', !v.showWalletBtn);
+
       const btn = $('placeBtn');
-      btn.disabled = !verdict.ok || state.placing;
-      btn.textContent = state.placing ? 'Sending order…' : 'Place Order';
-      $('sheetFootHint').textContent = verdict.ok
-        ? 'Total shown in USD and BDT · $1 = ' + state.rate + ' BDT'
-        : 'Fix the highlighted issue to continue.';
+      btn.disabled = !v.ok || state.placing;
+      btn.textContent = state.placing ? 'Processing Order…' : 'Confirm & Place Order';
+      $('sheetFootHint').textContent = v.ok
+        ? ('অর্ডার কনফার্ম হলে সাথে সাথে ' + fmtUsd(v.usd) + ' কাটবে • request_id protected')
+        : 'অর্ডার করতে উপরের সতর্কতা ঠিক করুন।';
+
+      if (svc) renderQuick(svc);
     }
 
     function openSheet(sid, preset) {
@@ -1309,19 +2158,12 @@
       $('sheetIcon').textContent = svc.emoji || '🎯';
       $('sheetIcon').style.setProperty('--a', accentFor(svc));
       $('sheetName').textContent = svc.name || ('Service ' + svc.id);
-      $('sheetSub').textContent = '#' + num(svc.id) + ' · ' + catLabel(svc) + ' · ' + (svc.vip_only ? 'VIP / Premium' : 'Standard');
-      $('sheetRate').textContent = fmtUsd(num(svc.rate_usd)) + ' / 1k';
-      $('sheetMinMax').textContent = fmtInt(svc.min) + ' / ' + (num(svc.max) > 0 ? fmtInt(svc.max) : '∞');
-      const badges = [];
-      badges.push(svc.vip_only ? '<span class="tile-badge vip">VIP</span>' : '<span class="tile-badge std">STANDARD</span>');
-      badges.push('<span class="tile-badge">' + esc(catLabel(svc)) + '</span>');
-      if (svc.vip_only && !(state.me && state.me.vip)) badges.push('<span class="tile-badge" style="color:#ffd3da;border-color:rgba(251,113,133,.34);background:rgba(251,113,133,.1)">🔒 LOCKED</span>');
-      $('sheetBadges').innerHTML = badges.join('');
+      $('sheetSub').textContent = '#' + num(svc.id) + ' · ' + catLabel(svc) + ' · ' + (svc.vip_only ? 'VIP Tier' : 'Standard Tier');
       if (preset) {
         $('link').value = preset.link || '';
-        $('qty').value = String(preset.qty || svc.min || 1);
-      } else if (!$('qty').value) {
-        $('qty').value = String(svc.min || 1);
+        $('qty').value = String(preset.qty || svc.min || 100);
+      } else {
+        $('qty').value = String(svc.min || 100);
       }
       renderQuick(svc);
       updateCalc();
@@ -1346,6 +2188,7 @@
       state.keys = Array.isArray(state.me.keys) ? state.me.keys : [];
       state.services = (d.services && d.services.length) ? d.services : FALLBACK_SERVICES;
       state.orders = d.orders || [];
+      state.transactions = Array.isArray(d.transactions) ? d.transactions : [];
       const cfg = d.config || {};
       state.rate = num(cfg.usd_to_bdt) || 127;
       state.panelRate = num(cfg.panel_usd_to_bdt) || state.rate;
@@ -1353,7 +2196,6 @@
       state.cooldownLeft = num(d.user && d.user.cooldown_remaining);
       if (sourceLabel) state.syncSource = sourceLabel;
       if (d.ts) state.lastSyncTs = Math.max(state.lastSyncTs, num(d.ts));
-      if (cfg.brand) $('brandSub').textContent = 'Premium TikTok Growth Panel';
       if (!state.selected && state.services.length) {
         state.selected = state.services.find(s => !s.vip_only) || state.services[0];
       }
@@ -1409,10 +2251,10 @@
       const cached = loadCache();
       if (cached && cached.ok) {
         applyFreshSnapshot(cached, 'Cached');
-        toast(reason || 'Showing saved real data.', 'warn', 2800);
+        toast(reason || 'Showing saved data.', 'warn', 2800);
         return true;
       }
-      state.me = state.me && state.me.id ? state.me : { balance: null, vip: false, has_api_key: false, keys: [], cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'offline', mode_label: 'Offline' };
+      state.me = state.me && state.me.id ? state.me : { balance: null, vip: false, has_api_key: false, keys: [], cooldown_remaining: 0, cooldown_minutes_default: 600, mode: 'offline', mode_label: 'Standby' };
       state.keys = [];
       state.services = (state.services && state.services.length) ? state.services : FALLBACK_SERVICES;
       state.orders = state.orders || [];
@@ -1443,13 +2285,12 @@
     async function loadBootstrap(manualOrSilent) {
       const manual = manualOrSilent === true;
       const btn = $('refreshBtn');
-      if (btn) btn.classList.add('spin');
+      if (btn) btn.classList.add('spinning');
       ensureFirebaseSubscription();
 
       const urlSnap = await decodeSnapshotFromUrl().catch(() => null);
       const cached = loadCache();
 
-      // Immediate local/URL snapshot hydration so UI never stalls
       const initialBest = pickFreshestSnapshot([
         { data: urlSnap, label: 'Bot Sync' },
         { data: cached, label: 'Cached' }
@@ -1471,7 +2312,7 @@
             }
           } catch (_) {}
           hideSplash();
-          if (manual) toast('Live data synced (balance, keys & orders).', 'good');
+          if (manual) toast('Real-time balance & orders synced.', 'good');
           return;
         }
         throw new Error('direct_http_skipped');
@@ -1487,7 +2328,6 @@
           hideSplash();
           if (best) {
             applyFreshSnapshot(best.data, best.label);
-            // Persist urlSnap to Firebase if it is newer than fbSnap
             if (best.label === 'Bot Sync' && uid && window.MRBFirebase && window.MRBFirebase.saveBootstrapSnapshot) {
               if (!fbSnap || num(urlSnap.ts) > num(fbSnap.ts)) {
                 window.MRBFirebase.saveBootstrapSnapshot(uid, urlSnap).catch(() => {});
@@ -1505,7 +2345,7 @@
           toast('Using latest synced data (' + (state.syncSource || 'Firebase') + ').', 'warn', 2600);
         }
       } finally {
-        if (btn) btn.classList.remove('spin');
+        if (btn) btn.classList.remove('spinning');
       }
     }
 
@@ -1520,13 +2360,10 @@
         const msg = String(uid) + ':' + String(requestId) + ':' + String(action);
         const bytes = await hmacSha256(token, new TextEncoder().encode(msg));
         return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-      } catch (e) {
-        return '';
-      }
+      } catch (e) { return ''; }
     }
 
     async function runResilientAction(action, httpPath, bodyPayload, requestId) {
-      // 1. Direct HTTP API when available
       if (canDirectHttp()) {
         try {
           const { res, data } = await apiJson(httpPath + (httpPath.includes('?') ? '&' : '?') + 'uid=' + encodeURIComponent(uid), {
@@ -1534,10 +2371,8 @@
             timeoutMs: 20000,
             body: JSON.stringify(Object.assign({}, bodyPayload, { request_id: requestId }))
           });
-          // Server responded cleanly -> never duplicate via bridge
           return { via: 'http', httpOk: res.ok, data: data || {} };
         } catch (httpErr) {
-          // Network/timeout failure: recover by request_id before falling back
           if (action === 'place_order') {
             try {
               const rr = await api('/api/order_by_request?uid=' + encodeURIComponent(uid) + '&request_id=' + encodeURIComponent(requestId), { timeoutMs: 8000 });
@@ -1550,7 +2385,6 @@
         }
       }
 
-      // 2. Firebase Bridge Command Queue (works on GitHub Pages without HTTP tunnel)
       if (uid && (token || initData) && window.MRBFirebase && window.MRBFirebase.sendCommand) {
         const authSig = await makeAuthSig(requestId, action);
         const fbRes = await window.MRBFirebase.sendCommand(uid, action, bodyPayload, requestId, authSig, initData, 24000);
@@ -1566,20 +2400,30 @@
       if (!d || typeof d !== 'object') return;
       if (d.snapshot && d.snapshot.ok) {
         applyFreshSnapshot(d.snapshot, d.viaLabel || state.syncSource || 'Live Sync');
+        if (uid && window.MRBFirebase && window.MRBFirebase.saveBootstrapSnapshot) {
+          window.MRBFirebase.saveBootstrapSnapshot(uid, d.snapshot).catch(() => {});
+        }
         return;
       }
-      if (d.balance !== undefined && d.balance !== null && state.me) {
-        state.me.balance = num(d.balance);
-      }
-      if (Array.isArray(d.keys) && state.me) {
-        state.me.keys = d.keys;
-        state.keys = d.keys;
-      }
+      if (d.balance !== undefined && d.balance !== null && state.me) state.me.balance = num(d.balance);
+      if (Array.isArray(d.keys) && state.me) { state.me.keys = d.keys; state.keys = d.keys; }
       if (d.has_api_key !== undefined && state.me) state.me.has_api_key = !!d.has_api_key;
       if (d.api_key_masked !== undefined && state.me) state.me.api_key_masked = String(d.api_key_masked || '');
       if (d.order && d.order.id) {
         const exists = (state.orders || []).some(x => String(x.id) === String(d.order.id));
         if (!exists) state.orders = [d.order, ...(state.orders || [])];
+      }
+      if (d.deposit && d.deposit.id) {
+        state.transactions = [{
+          id: d.deposit.id,
+          kind: 'deposit',
+          title: 'Top-Up Request (bKash)',
+          subtitle: 'TrxID: ' + (d.deposit.trx_id || ''),
+          amount_usd: num(d.deposit.amount_usd),
+          amount_bdt: num(d.deposit.amount_bdt),
+          status: d.deposit.status || 'Pending Admin Approval',
+          created_at: d.deposit.created_at || Math.floor(Date.now() / 1000)
+        }, ...(state.transactions || [])];
       }
       state.lastSyncTs = Math.max(state.lastSyncTs, Math.floor(Date.now() / 1000));
       renderHero(); renderWallet(); renderOrders(); updateCalc();
@@ -1603,25 +2447,19 @@
       if (btn2) btn2.disabled = true;
       renderKeysManager();
       try {
-        const res = await runResilientAction(
-          'connect_key',
-          '/api/connect_key',
-          { api_key: key, mode: mode || 'connect' },
-          requestId
-        );
+        const res = await runResilientAction('connect_key', '/api/connect_key', { api_key: key, mode: mode || 'connect' }, requestId);
         const d = res.data || {};
-        if (!d.ok) {
-          throw new Error(d.message || d.error || 'Could not connect API key.');
-        }
+        if (!d.ok) throw new Error(d.message || d.error || 'Could not connect API key.');
         if (input) input.value = '';
         applyUserActionDelta(d);
-        toast(d.duplicate ? 'Key already synced.' : (mode === 'reserve' ? '✅ Reserve key added & synced with bot!' : '✅ API Key connected & balance synced!'), 'good', 4500);
+        pushNotif('API Key Synced', (mode === 'reserve' ? 'Reserve key added. ' : 'Active key updated. ') + 'Balance: ' + fmtUsd(d.balance));
+        toast(d.duplicate ? 'Key already synced.' : (mode === 'reserve' ? 'Reserve key added & synced!' : 'API Key connected & balance synced!'), 'good', 4500);
         await loadBootstrap('silent');
       } catch (e) {
         toast(e.message || 'Could not connect API key.', 'bad', 4500);
       } finally {
         state.keyBusy = false;
-        if (btn1) { btn1.disabled = false; btn1.textContent = '🔗 Connect / Update Key'; }
+        if (btn1) { btn1.disabled = false; btn1.textContent = 'Connect / Update Key'; }
         if (btn2) btn2.disabled = false;
         renderKeysManager();
       }
@@ -1637,7 +2475,8 @@
         const d = res.data || {};
         if (!d.ok) throw new Error(d.message || d.error || 'Could not switch key.');
         applyUserActionDelta(d);
-        toast('✅ Active API key switched & balance synced.', 'good');
+        pushNotif('Active Key Switched', 'New active balance: ' + fmtUsd(d.balance));
+        toast('Active API key switched & balance synced.', 'good');
         await loadBootstrap('silent');
       } catch (e) {
         toast(e.message || 'Switch key failed.', 'bad');
@@ -1657,7 +2496,8 @@
         const d = res.data || {};
         if (!d.ok) throw new Error(d.message || d.error || 'Could not remove key.');
         applyUserActionDelta(d);
-        toast('🗑 Key removed & synced with bot.', 'good');
+        pushNotif('API Key Removed', 'Wallet updated and synced with bot.');
+        toast('Key removed & synced with bot.', 'good');
         await loadBootstrap('silent');
       } catch (e) {
         toast(e.message || 'Remove key failed.', 'bad');
@@ -1678,26 +2518,73 @@
         const d = res.data || {};
         if (!d.ok) throw new Error(d.message || d.error || 'Refresh failed');
         applyUserActionDelta(d);
-        toast('🔄 Key health & balances refreshed.', 'good');
+        toast('Key health & balances refreshed.', 'good');
         await loadBootstrap('silent');
       } catch (e) {
         toast(e.message || 'Refresh failed.', 'bad');
       } finally {
         state.keyBusy = false;
-        if (btn) btn.textContent = '🔄 Refresh Keys';
+        if (btn) btn.textContent = 'Refresh Keys';
         renderKeysManager();
       }
     }
 
+    async function doDepositRequest() {
+      if (state.depBusy) return;
+      const amtBdt = num($('depAmount').value);
+      const trxId = String($('depTrx').value || '').trim();
+      const sender = String($('depSender').value || '').trim();
+      const note = String($('depNote').value || '').trim();
+      if (amtBdt <= 0 || trxId.length < 4) {
+        return toast('সঠিক টাকা (BDT) এবং bKash TrxID দিন।', 'bad');
+      }
+      if (!uid || (!token && !initData)) {
+        return toast('Telegram বট থেকে Mini App ওপেন করে অনুরোধ পাঠান।', 'bad');
+      }
+      const reqId = makeRequestId('dep');
+      state.depBusy = true;
+      const btn = $('submitDepositBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Submitting Request…'; }
+      try {
+        const res = await runResilientAction('deposit_request', '/api/deposit_request', {
+          amount_bdt: amtBdt, trx_id: trxId, sender: sender, note: note
+        }, reqId);
+        const d = res.data || {};
+        if (!d.ok) throw new Error(d.message || d.error || 'Could not submit deposit request.');
+        $('depAmount').value = '';
+        $('depTrx').value = '';
+        $('depSender').value = '';
+        $('depNote').value = '';
+        $('depEstimateHint').textContent = 'Estimated credit: $0.00';
+        applyUserActionDelta(d);
+        pushNotif('Deposit Request Sent', '৳' + amtBdt.toFixed(2) + ' (TrxID: ' + trxId + ') sent to admin for approval.');
+        toast('Deposit request sent to admin & saved to history!', 'good', 4500);
+        await loadBootstrap('silent');
+      } catch (e) {
+        toast(e.message || 'Failed to submit deposit request.', 'bad');
+      } finally {
+        state.depBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Submit Deposit Request'; }
+      }
+    }
+
+    function openReceiptModal(info) {
+      $('recOrderId').textContent = '#' + (info.oid || '—');
+      $('recService').textContent = info.serviceName || '—';
+      $('recQty').textContent = fmtInt(info.qty);
+      $('recCost').textContent = '-' + fmtUsd(info.costUsd) + ' (-' + fmtBdt(info.costBdt) + ')';
+      $('recRem').textContent = fmtUsd(info.remUsd) + ' (' + fmtBdt(info.remUsd * state.rate) + ')';
+      $('receiptModal').classList.add('open');
+    }
+    function closeReceiptModal() { $('receiptModal').classList.remove('open'); }
+
     async function doPlaceOrder() {
       const svc = state.selected;
       if (!svc) return toast('Select a service first.', 'bad');
-      const verdict = evaluate();
-      if (!verdict.ok) return toast(verdict.msg, verdict.type || 'bad');
+      const v = evaluate();
+      if (!v.ok) return toast(v.msg, v.type || 'bad');
       const link = $('link').value.trim();
-      const qty = verdict.qty;
-      if (!link) return toast('TikTok ভিডিও/পোস্ট দিন।', 'bad');
-      if (!/^https?:\/\//i.test(link)) return toast('সঠিক TikTok ভিডিও/পোস্ট দিন।', 'bad');
+      const qty = v.qty;
 
       const requestId = makeRequestId('order');
       state.placing = true;
@@ -1714,35 +2601,43 @@
         if (d.ok) {
           const rec = d.order || {};
           const oid = String(rec.api_order_id || rec.id || '').trim();
+          const newBal = (d.balance_after !== undefined && d.balance_after !== null)
+            ? num(d.balance_after)
+            : ((d.balance !== undefined && d.balance !== null) ? num(d.balance) : Math.max(0, v.remBal));
+
           state.cooldownLeft = num((state.me.cooldown_minutes_default || 10) * 60);
           applyUserActionDelta(d);
+
           if (oid) {
             const idInput = $('orderId');
             if (idInput) idInput.value = oid;
             const msgEl = $('orderCheckMsg');
-            if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">' + esc(oid) + '</span> · Synced with bot!';
-            toast((d.duplicate ? '✅ Already placed (same request). ' : '✅ Order placed! Balance updated. ') + 'Order ID: ' + oid, 'good', 6500);
-          } else {
-            toast(d.duplicate ? 'Order already processed. Syncing...' : 'Order placed. Balance deducted and synced...', 'good', 5000);
+            if (msgEl) msgEl.innerHTML = '✅ Order placed. Order ID: <span class="mono">#' + esc(oid) + '</span> · Remaining balance: <b class="num">' + fmtUsd(newBal) + '</b>';
           }
+
+          pushNotif('Order Confirmed #' + (oid || rec.id || ''), (svc.name || '') + ' · Qty ' + fmtInt(qty) + ' · Deducted ' + fmtUsd(v.usd));
           closeSheet();
+          openReceiptModal({
+            oid: oid || rec.id,
+            serviceName: svc.name || ('Service #' + svc.id),
+            qty: qty,
+            costUsd: v.usd,
+            costBdt: v.bdt,
+            remUsd: newBal
+          });
+          toast((d.duplicate ? 'Already processed (same request_id). ' : 'Order confirmed! ') + 'Balance updated.', 'good', 5000);
           await loadBootstrap('silent');
           if (oid) checkOrder(oid, true).catch(() => {});
           return;
         }
 
-        // If server or bridge explicitly returned a business error (cooldown, invalid_link, no_balance, etc.), do NOT fallback to sendData
         if (res.via === 'http' || (res.via === 'firebase' && d.error !== 'bridge_timeout')) {
-          const msg = d.error === 'use_bot_place_order'
-            ? 'Please place this order from the Telegram bot for secure key validation.'
-            : (d.message || d.error || 'Order failed');
-          throw new Error(msg);
+          throw new Error(d.message || d.error || 'Order failed');
         }
 
-        // Exclusive final fallback only when HTTP & Firebase Bridge were unreachable
         if (tg && tg.initData && tg.sendData) {
           tg.sendData(JSON.stringify({ action: 'place_order', service_id: svc.id, link: link, quantity: qty, request_id: requestId }));
-          toast('Order sent via Telegram fallback (same request ID, no double charge).', 'warn', 5000);
+          toast('Order sent via Telegram fallback (request_id protected).', 'warn', 5000);
           closeSheet();
           return;
         }
@@ -1758,7 +2653,7 @@
     async function checkOrder(oid, silent) {
       oid = String(oid || $('orderId').value || '').trim();
       const box = $('orderCheckMsg');
-      if (!oid) { box.className = 'notice bad'; box.textContent = 'Enter an order ID.'; return; }
+      if (!oid) { box.className = 'notice bad'; box.textContent = 'Enter an Order ID.'; return; }
       $('orderId').value = oid;
       if (!silent) switchTab('orders');
       box.className = 'notice'; box.textContent = 'Checking live status…';
@@ -1777,11 +2672,8 @@
         }
         if (!d || !d.ok) {
           const localMatch = (state.orders || []).find(x => String(x.id) === String(oid) || String(x.api_order_id) === String(oid));
-          if (localMatch) {
-            d = { ok: true, order: localMatch };
-          } else {
-            throw new Error((d && (d.message || d.error)) === 'order_not_found' ? 'Order not found for this account.' : ((d && (d.message || d.error)) || 'Check failed'));
-          }
+          if (localMatch) d = { ok: true, order: localMatch };
+          else throw new Error((d && (d.message || d.error)) === 'order_not_found' ? 'Order not found for this account.' : ((d && (d.message || d.error)) || 'Check failed'));
         }
         const o = d.order || {};
         const refunded = String(o.refunded || '').toLowerCase() === 'yes';
@@ -1791,10 +2683,10 @@
         }
         box.className = 'notice good';
         box.innerHTML = '<b>#' + esc(o.id) + '</b> · ' + esc(o.service_name || o.service_id || 'Service') + '<br>'
-          + 'Status: <b>' + esc(o.status || 'Unknown') + '</b><br>'
-          + 'Qty: ' + fmtInt(o.quantity) + ' · ' + fmtUsd(orderUsd(o)) + ' (' + fmtBdt(orderBdt(o)) + ')<br>'
+          + 'Status: <b>' + esc(o.status || 'Pending') + '</b><br>'
+          + 'Qty: <span class="num">' + fmtInt(o.quantity) + '</span> · Deducted: <span class="num">' + fmtUsd(orderUsd(o)) + ' (' + fmtBdt(orderBdt(o)) + ')</span><br>'
           + 'API Order: <span class="mono">' + esc(o.api_order_id || '—') + '</span>'
-          + (refunded ? '<br><span class="green">Refunded (balance updated)</span>' : '');
+          + (refunded ? '<br><span class="green">Refunded (balance credited)</span>' : '');
       } catch (e) {
         box.className = 'notice bad';
         box.textContent = e.message || 'Check failed.';
@@ -1803,14 +2695,15 @@
 
     async function requestRefill(oid) {
       oid = String(oid || $('orderId').value || '').trim();
-      if (!oid) return toast('Enter an order ID first.', 'bad');
+      if (!oid) return toast('Enter an Order ID first.', 'bad');
       $('orderId').value = oid;
       const rid = makeRequestId('refill');
       try {
         const res = await runResilientAction('refill', '/api/refill', { order_id: oid }, rid);
         const d = res.data || {};
         if (!d.ok) throw new Error(d.message || d.error || 'Refill request failed');
-        toast('Refill request submitted. Admin will review it.', 'good');
+        pushNotif('Refill Requested', 'Order #' + oid + ' refill sent to admin.');
+        toast('Refill request submitted.', 'good');
         const box = $('orderCheckMsg');
         box.className = 'notice good';
         box.textContent = 'Refill requested for order #' + oid + '. Admin will review shortly.';
@@ -1828,31 +2721,47 @@
       setTimeout(() => openSheet(svc.id, { link: o.link || '', qty: num(o.quantity) || svc.min }), 120);
     }
 
+    function openMenuDrawer() { $('drawerBackdrop').classList.add('open'); $('menuDrawer').classList.add('open'); }
+    function openNotifDrawer() { $('drawerBackdrop').classList.add('open'); $('notifDrawer').classList.add('open'); }
+    function closeDrawers() {
+      $('drawerBackdrop').classList.remove('open');
+      $('menuDrawer').classList.remove('open');
+      $('notifDrawer').classList.remove('open');
+    }
+
     function bind() {
-      $('search').addEventListener('input', () => { state.query = $('search').value; renderServices(); });
+      const searchInput = $('search');
+      const clearBtn = $('searchClearBtn');
+      searchInput.addEventListener('input', () => {
+        state.query = searchInput.value;
+        clearBtn.classList.toggle('hidden', !state.query.trim());
+        renderServices();
+      });
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.query = '';
+        clearBtn.classList.add('hidden');
+        renderServices();
+        searchInput.focus();
+      });
+      $('searchGoBtn').addEventListener('click', () => { state.query = searchInput.value; renderServices(); });
+
       $('filters').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-filter]');
         if (!b) return;
-        const f = b.dataset.filter;
-        if (f === 'orders') {
-          switchTab('orders');
-          document.querySelectorAll('#filters .chip').forEach(c => c.classList.remove('active'));
-          const all = document.querySelector('#filters .chip[data-filter="all"]');
-          if (all) all.classList.add('active');
-          state.filter = 'all';
-          renderServices();
-          return;
-        }
         document.querySelectorAll('#filters .chip').forEach(c => c.classList.remove('active'));
         b.classList.add('active');
-        state.filter = f;
+        state.filter = b.dataset.filter;
         renderServices();
       });
+
       $('servicesGrid').addEventListener('click', (e) => {
-        const tile = e.target.closest('.app-tile');
-        if (tile) openSheet(tile.dataset.sid);
+        const trigger = e.target.closest('[data-sid]');
+        if (trigger) openSheet(trigger.dataset.sid);
       });
+
       $('qty').addEventListener('input', updateCalc);
+      $('link').addEventListener('input', updateCalc);
       $('quickQty').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-qty]');
         if (!b) return;
@@ -1862,61 +2771,101 @@
       $('placeBtn').addEventListener('click', doPlaceOrder);
       $('sheetClose').addEventListener('click', closeSheet);
       $('sheetOverlay').addEventListener('click', (e) => { if (e.target === $('sheetOverlay')) closeSheet(); });
+      $('sheetAddBalBtn').addEventListener('click', () => {
+        closeSheet();
+        switchTab('wallet');
+        setTimeout(() => { const el = $('apiKeyInput'); if (el) el.focus(); }, 180);
+      });
+
       $('checkOrderBtn').addEventListener('click', () => checkOrder());
       $('refillBtn').addEventListener('click', () => requestRefill());
-      $('refreshBtn').addEventListener('click', () => { haptic('light'); loadBootstrap(true); });
       $('orderId').addEventListener('keydown', (e) => { if (e.key === 'Enter') checkOrder(); });
 
-      // API Key Manager listeners
-      const heroKeyBtn = $('heroKeyBtn');
-      if (heroKeyBtn) heroKeyBtn.addEventListener('click', () => {
+      $('refreshBtn').addEventListener('click', () => { haptic('light'); loadBootstrap(true); });
+      $('heroRateBtn').addEventListener('click', () => toast('Live rate: $1 USD = ' + state.rate + ' BDT (auto-calculated on every order)', 'good'));
+      $('heroVip').addEventListener('click', () => { switchTab('wallet'); toast(state.me && state.me.vip ? 'VIP Tier Active!' : 'Submit bKash Top-Up / contact admin to unlock all VIP services.', 'warn'); });
+      $('heroKeyBtn').addEventListener('click', () => {
         haptic('light');
         switchTab('wallet');
         setTimeout(() => { const el = $('apiKeyInput'); if (el) el.focus(); }, 180);
       });
-      const toggleVis = $('toggleKeyVisBtn');
-      if (toggleVis) toggleVis.addEventListener('click', () => {
+
+      $('toggleKeyVisBtn').addEventListener('click', () => {
         const inp = $('apiKeyInput');
         if (!inp) return;
         inp.type = inp.type === 'password' ? 'text' : 'password';
-        toggleVis.textContent = inp.type === 'password' ? '👁' : '🙈';
+        $('toggleKeyVisBtn').textContent = inp.type === 'password' ? '👁' : '🙈';
       });
-      const connectBtn = $('connectKeyBtn');
-      if (connectBtn) connectBtn.addEventListener('click', () => doConnectKey('connect'));
-      const reserveBtn = $('addReserveKeyBtn');
-      if (reserveBtn) reserveBtn.addEventListener('click', () => doConnectKey('reserve'));
-      const refreshKeysBtn = $('refreshKeysBtn');
-      if (refreshKeysBtn) refreshKeysBtn.addEventListener('click', doRefreshKeys);
-      const keysList = $('keysList');
-      if (keysList) keysList.addEventListener('click', (e) => {
+      $('connectKeyBtn').addEventListener('click', () => doConnectKey('connect'));
+      $('addReserveKeyBtn').addEventListener('click', () => doConnectKey('reserve'));
+      $('refreshKeysBtn').addEventListener('click', doRefreshKeys);
+      $('keysList').addEventListener('click', (e) => {
         const act = e.target.closest('[data-activate-key]');
         if (act) { doSetActiveKey(act.dataset.activateKey); return; }
         const rm = e.target.closest('[data-remove-key]');
         if (rm) { doRemoveKey(rm.dataset.removeKey); }
       });
 
-      $('copyBkash').addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(state.bkash);
-          toast('bKash number copied.', 'good');
-        } catch (e) {
-          toast('bKash: ' + state.bkash, 'warn');
-        }
+      $('depAmount').addEventListener('input', () => {
+        const bdt = num($('depAmount').value);
+        const usd = state.rate > 0 ? (bdt / state.rate) : 0;
+        $('depEstimateHint').textContent = 'Estimated credit: ' + fmtUsd(usd) + ' (' + fmtBdt(bdt) + ')';
       });
+      $('submitDepositBtn').addEventListener('click', doDepositRequest);
+
+      $('copyBkash').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(state.bkash); toast('bKash number copied: ' + state.bkash, 'good'); }
+        catch (e) { toast('bKash: ' + state.bkash, 'warn'); }
+      });
+
       $('ordersList').addEventListener('click', (e) => {
         const chk = e.target.closest('[data-check]');
         if (chk) { checkOrder(chk.dataset.check); return; }
         const ro = e.target.closest('[data-reorder]');
         if (ro) reorder(ro.dataset.reorder);
       });
+
       $('nav').addEventListener('click', (e) => {
         const b = e.target.closest('button[data-tab]');
         if (b) switchTab(b.dataset.tab);
       });
-      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+      // Drawers & Modals
+      $('menuBtn').addEventListener('click', openMenuDrawer);
+      $('notifBtn').addEventListener('click', openNotifDrawer);
+      $('closeMenuBtn').addEventListener('click', closeDrawers);
+      $('closeNotifBtn').addEventListener('click', closeDrawers);
+      $('drawerBackdrop').addEventListener('click', closeDrawers);
+      $('menuDrawer').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-drawer-tab]');
+        if (b) { closeDrawers(); switchTab(b.dataset.drawerTab); }
+      });
+      $('drawerSyncBtn').addEventListener('click', () => { closeDrawers(); loadBootstrap(true); });
+      $('markReadBtn').addEventListener('click', () => {
+        state.notifications = (state.notifications || []).map(n => Object.assign({}, n, { read: true }));
+        try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(state.notifications)); } catch (e) {}
+        renderNotifications();
+      });
+
+      $('closeReceiptBtn').addEventListener('click', closeReceiptModal);
+      $('recDoneBtn').addEventListener('click', closeReceiptModal);
+      $('recTrackBtn').addEventListener('click', () => { closeReceiptModal(); switchTab('orders'); });
+
+      $('openFaqModalBtn').addEventListener('click', () => $('faqModal').classList.add('open'));
+      $('closeFaqBtn').addEventListener('click', () => $('faqModal').classList.remove('open'));
+      $('faqTelegramBtn').addEventListener('click', () => $('faqModal').classList.remove('open'));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeSheet();
+          closeDrawers();
+          closeReceiptModal();
+          $('faqModal').classList.remove('open');
+        }
+      });
     }
 
-    // ===================== 5:00 SESSION TIMER + REAL-TIME SYNC =====================
+    // ===================== SESSION TIMER + REAL-TIME SYNC =====================
     const SESSION_SECONDS = 5 * 60;
     let sessionLeft = SESSION_SECONDS;
     let sessionTimerId = null;
@@ -1924,22 +2873,17 @@
 
     function fmtTimer(sec) {
       sec = Math.max(0, Math.floor(sec));
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return m + ':' + s;
+      return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
     }
-
     function makeRequestId(prefix) {
       const p = (prefix || 'req').replace(/[^a-z0-9_-]/ig,'').slice(0,12) || 'req';
       return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10);
     }
-
     async function apiJson(path, opts) {
       const res = await api(path, opts);
       const data = await res.json().catch(() => ({}));
       return { res, data };
     }
-
     function b64urlToBytes(s) {
       s = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
       const pad = '='.repeat((4 - (s.length % 4)) % 4);
@@ -1950,7 +2894,7 @@
     }
     async function hmacSha256(keyText, bytes) {
       const enc = new TextEncoder();
-      const key = await crypto.subtle.importKey('raw', enc.encode(String(keyText || '')), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+      const key = await crypto.subtle.importKey('raw', enc.encode(String(keyText || '')), { name:'HMAC', hash:'SHA-256' }, false, ['sign']);
       const sig = await crypto.subtle.sign('HMAC', key, bytes);
       return new Uint8Array(sig);
     }
@@ -1972,13 +2916,12 @@
       try {
         const blob = b64urlToBytes(snapParam);
         if (blob.length < 17) return null;
-        const sig = blob.slice(0,16);
+        const sig = blob.slice(0, 16);
         const comp = blob.slice(16);
-        const good = (await hmacSha256(token, comp)).slice(0,16);
+        const good = (await hmacSha256(token, comp)).slice(0, 16);
         if (!bytesEq(sig, good)) return null;
         const rawBytes = await tryDecompress(comp);
-        const txt = new TextDecoder().decode(rawBytes);
-        const data = JSON.parse(txt);
+        const data = JSON.parse(new TextDecoder().decode(rawBytes));
         if (data && data.ok && data.user) return data;
       } catch (e) {}
       return null;
@@ -1992,7 +2935,6 @@
         if (sessionLeft <= 60 && box) { box.classList.remove('warn'); box.classList.add('bad'); }
         if (sessionLeft <= 0) {
           if (el) el.textContent = '00:00';
-          toast('⏰ 5:00 session ended — auto re-syncing balance/orders...', 'warn', 3500);
           loadBootstrap('silent').catch(() => {});
           const oid = (($('orderId') || {}).value || '').trim();
           if (oid) checkOrder(oid, true).catch(() => {});
@@ -2018,7 +2960,6 @@
       }, 15000);
     }
 
-    let tickTimer = null;
     function tick() {
       if (state.cooldownLeft > 0) {
         state.cooldownLeft -= 1;
@@ -2028,12 +2969,13 @@
       }
     }
 
+    renderNotifications();
     bind();
     loadBootstrap(false);
     startSessionTimer();
     startLiveSync();
-    tickTimer = setInterval(tick, 1000);
-    setTimeout(() => { if (!state.loaded) hideSplash(); }, 6000);
+    setInterval(tick, 1000);
+    setTimeout(() => { if (!state.loaded) hideSplash(); }, 5500);
   </script>
 </body>
 </html>
