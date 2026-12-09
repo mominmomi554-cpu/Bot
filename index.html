@@ -605,6 +605,106 @@
 
   <div class="toast" id="toast"></div>
 
+  <script type="module">
+    // Firebase Web SDK (modular) - backup/realtime sync helper for Mini App.
+    // Uses the provided Firebase project config. Safe/no-op on failure.
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAnalytics, isSupported as analyticsSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB90Spa_ZO_0m-GA_8s6f21O96Qd8r2bXM",
+      authDomain: "admin-panel-9ecf4.firebaseapp.com",
+      projectId: "admin-panel-9ecf4",
+      storageBucket: "admin-panel-9ecf4.firebasestorage.app",
+      messagingSenderId: "182961979639",
+      appId: "1:182961979639:web:44cc72cc92574f2f2553f2",
+      measurementId: "G-H48FFG9W35"
+    };
+
+    const FB = { ok: false, app: null, auth: null, db: null, analytics: null, user: null, error: null, readyPromise: null };
+    // Expose early so main script can call safely.
+    window.MRBFirebase = {
+      config: firebaseConfig,
+      fb: FB,
+      saveBootstrapSnapshot: async () => ({ ok: false, skipped: true }),
+      loadBootstrapSnapshot: async () => null,
+      ready: () => !!FB.ok,
+      whenReady: () => FB.readyPromise || Promise.resolve(false)
+    };
+
+    async function initFirebase() {
+      try {
+        FB.app = initializeApp(firebaseConfig);
+        FB.auth = getAuth(FB.app);
+        FB.db = getFirestore(FB.app);
+        try {
+          if (await analyticsSupported()) {
+            FB.analytics = getAnalytics(FB.app);
+          }
+        } catch (e) {
+          console.warn('Firebase analytics not available:', e?.message || e);
+        }
+
+        onAuthStateChanged(FB.auth, (u) => { FB.user = u || null; });
+        try {
+          await signInAnonymously(FB.auth);
+        } catch (e) {
+          // Auth may be disabled in console; Firestore rules may still allow access depending on setup.
+          console.warn('Firebase anonymous auth failed:', e?.message || e);
+        }
+
+        FB.ok = true;
+        console.log('Firebase initialized:', firebaseConfig.projectId);
+      } catch (e) {
+        FB.error = e;
+        console.warn('Firebase init failed:', e?.message || e);
+      }
+      return FB.ok;
+    }
+
+    async function saveBootstrapSnapshot(uid, payload) {
+      try { await (FB.readyPromise || Promise.resolve()); } catch (e) {}
+      if (!FB.ok || !FB.db || !uid || !payload) return { ok: false, skipped: true };
+      try {
+        const ref = doc(FB.db, 'miniapp_users', String(uid));
+        const safePayload = JSON.parse(JSON.stringify(payload));
+        await setDoc(ref, {
+          uid: String(uid),
+          updatedAt: serverTimestamp(),
+          source: 'miniapp_web',
+          bootstrap: safePayload
+        }, { merge: true });
+        return { ok: true };
+      } catch (e) {
+        console.warn('Firebase snapshot save failed:', e?.message || e);
+        return { ok: false, error: String(e?.message || e) };
+      }
+    }
+
+    async function loadBootstrapSnapshot(uid) {
+      try { await (FB.readyPromise || Promise.resolve()); } catch (e) {}
+      if (!FB.ok || !FB.db || !uid) return null;
+      try {
+        const ref = doc(FB.db, 'miniapp_users', String(uid));
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return null;
+        const data = snap.data() || {};
+        const bootstrap = data.bootstrap || null;
+        if (bootstrap && bootstrap.ok && bootstrap.user) return bootstrap;
+        return null;
+      } catch (e) {
+        console.warn('Firebase snapshot load failed:', e?.message || e);
+        return null;
+      }
+    }
+
+    FB.readyPromise = initFirebase();
+    window.MRBFirebase.saveBootstrapSnapshot = saveBootstrapSnapshot;
+    window.MRBFirebase.loadBootstrapSnapshot = loadBootstrapSnapshot;
+  </script>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -1113,6 +1213,27 @@
       try {
         if (!uid || !token) {
           hideSplash();
+          // Exclusive fallback for missing session context: local cache -> Firebase snapshot.
+          const cached = loadCache();
+          if (cached && cached.ok) {
+            state.loaded = true;
+            applyBootstrap(cached);
+            setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Cached');
+            toast('Showing last saved real data. Open from Telegram bot for live sync.', 'warn', 3200);
+            return;
+          }
+          try {
+            if (window.MRBFirebase && window.MRBFirebase.whenReady) await window.MRBFirebase.whenReady();
+            const fbSnap = window.MRBFirebase && uid ? await window.MRBFirebase.loadBootstrapSnapshot(uid) : null;
+            if (fbSnap && fbSnap.ok) {
+              state.loaded = true;
+              applyBootstrap(fbSnap);
+              saveCache(fbSnap);
+              setMode((fbSnap.user && fbSnap.user.mode) || 'online', ((fbSnap.user && fbSnap.user.mode_label) || 'Online') + ' • Firebase');
+              toast('Showing Firebase backup data. Open from Telegram bot for live sync.', 'warn', 3200);
+              return;
+            }
+          } catch (_) {}
           applyCachedOrEmpty('Open this Mini App from the Telegram bot to load your real balance & orders.');
           return;
         }
@@ -1122,12 +1243,40 @@
         state.loaded = true;
         applyBootstrap(d);
         saveCache(d);
+        // Backup snapshot to Firebase (non-blocking; does not affect main flow).
+        try {
+          if (window.MRBFirebase && window.MRBFirebase.whenReady) {
+            window.MRBFirebase.whenReady().then(() => window.MRBFirebase.saveBootstrapSnapshot(uid, d)).catch(() => {});
+          }
+        } catch (_) {}
         hideSplash();
         if (manual) toast('Live data synced (balance/orders/services).', 'good');
       } catch (e) {
         console.error(e);
         hideSplash();
-        applyCachedOrEmpty('Live sync reconnecting… showing last real data if available.');
+        // Exclusive fallback when live API fails: local cache first, then Firebase snapshot.
+        const cached = loadCache();
+        if (cached && cached.ok) {
+          state.loaded = true;
+          applyBootstrap(cached);
+          setMode((cached.user && cached.user.mode) || 'online', ((cached.user && cached.user.mode_label) || 'Online') + ' • Reconnecting');
+          toast('Live sync reconnecting… showing last real data.', 'warn', 3200);
+        } else {
+          let usedFirebase = false;
+          try {
+            if (window.MRBFirebase && window.MRBFirebase.whenReady) await window.MRBFirebase.whenReady();
+            const fbSnap = window.MRBFirebase && uid ? await window.MRBFirebase.loadBootstrapSnapshot(uid) : null;
+            if (fbSnap && fbSnap.ok) {
+              state.loaded = true;
+              applyBootstrap(fbSnap);
+              saveCache(fbSnap);
+              setMode((fbSnap.user && fbSnap.user.mode) || 'online', ((fbSnap.user && fbSnap.user.mode_label) || 'Online') + ' • Firebase backup');
+              toast('Live API unavailable. Showing Firebase backup real data.', 'warn', 3500);
+              usedFirebase = true;
+            }
+          } catch (_) {}
+          if (!usedFirebase) applyCachedOrEmpty('Live sync unavailable right now. Showing last real data if available.');
+        }
       } finally {
         if (btn) btn.classList.remove('spin');
       }
